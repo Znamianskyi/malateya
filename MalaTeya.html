@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<title>MalaTeya</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MalaTeya">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<style>
+  :root {
+    --bg-top: #4b2f91;
+    --bg-bottom: #1a1240;
+    --sleep-1: #5b3cc4;
+    --sleep-2: #2d1e6b;
+    --wake-1: #ffb648;
+    --wake-2: #ff7a45;
+    --card-bg: rgba(255,255,255,0.08);
+    --text: #f4f1ff;
+    --muted: #b7aee0;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+    color: var(--text);
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #app {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 18px 8px 18px;
+  }
+  header h1 {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.2px;
+  }
+  #menuBtn {
+    background: var(--card-bg);
+    border: none;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  #menuBtn:active { background: rgba(255,255,255,0.18); }
+
+  #status {
+    text-align: center;
+    padding: 6px 20px 10px;
+    min-height: 54px;
+  }
+  #status .big { font-size: 17px; font-weight: 600; }
+  #status .small { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 6px 18px 18px;
+  }
+  .btnrow {
+    flex: 1;
+    display: flex;
+    gap: 10px;
+  }
+  .bigbtn {
+    flex: 2.1;
+    border: none;
+    border-radius: 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    transition: transform 0.08s ease;
+  }
+  .bigbtn:active { transform: scale(0.97); }
+  .bigbtn .emoji { font-size: 40px; line-height: 1; }
+  .bigbtn.sleep { background: linear-gradient(160deg, var(--sleep-1), var(--sleep-2)); }
+  .bigbtn.wake { background: linear-gradient(160deg, var(--wake-1), var(--wake-2)); }
+  .bigbtn.active { outline: 3px solid rgba(255,255,255,0.7); }
+
+  .quickcol {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .quickbtn {
+    flex: 1;
+    border: none;
+    border-radius: 16px;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.10);
+    transition: transform 0.08s ease, background 0.08s ease;
+  }
+  .quickbtn:active { transform: scale(0.95); background: rgba(255,255,255,0.2); }
+  .btnrow.sleep-row .quickbtn { background: rgba(91,60,196,0.28); }
+  .btnrow.wake-row .quickbtn { background: rgba(255,122,69,0.24); }
+
+  #undoWrap { text-align: center; padding-bottom: 4px; }
+  #undoBtn {
+    background: none; border: none; color: var(--muted);
+    font-size: 13px; text-decoration: underline; padding: 6px;
+  }
+
+  #toast {
+    position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%) translateY(20px);
+    background: rgba(20,14,50,0.95); color: #fff; padding: 10px 18px; border-radius: 14px;
+    font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: all 0.25s ease; box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    z-index: 50;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Menu overlay */
+  #overlay {
+    position: fixed; inset: 0; background: rgba(10,6,30,0.55);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 90;
+  }
+  #overlay.show { opacity: 1; pointer-events: auto; }
+
+  #sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; height: 88%;
+    background: #241a4d;
+    border-radius: 22px 22px 0 0;
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(.32,.72,0,1);
+    z-index: 91;
+    display: flex; flex-direction: column;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+  }
+  #sheet.show { transform: translateY(0); }
+
+  .sheet-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 18px 8px;
+  }
+  .sheet-head h2 { margin: 0; font-size: 18px; }
+  #closeSheet {
+    background: var(--card-bg); border: none; color: var(--text);
+    width: 32px; height: 32px; border-radius: 50%; font-size: 16px;
+  }
+
+  .tabs {
+    display: flex; gap: 8px; padding: 4px 18px 14px;
+  }
+  .tab {
+    flex: 1; text-align: center; padding: 9px 0; border-radius: 12px;
+    background: var(--card-bg); font-size: 14px; font-weight: 600; border: none; color: var(--text);
+  }
+  .tab.active { background: linear-gradient(135deg, var(--sleep-1), var(--wake-1)); }
+
+  .sheet-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 18px 24px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+  td { padding: 9px 4px; border-top: 1px solid rgba(255,255,255,0.08); vertical-align: middle; }
+  td.dur { font-weight: 700; color: #ffd28a; white-space: nowrap; }
+  .del { background: none; border: none; color: #ff8a8a; font-size: 18px; padding: 2px 6px; }
+  .empty { text-align: center; color: var(--muted); padding: 40px 10px; font-size: 14px; }
+
+  .chart-card { background: var(--card-bg); border-radius: 16px; padding: 14px; margin-bottom: 16px; }
+  .chart-card h3 { margin: 0 0 4px; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .chart-card .sub { margin: 0 0 10px; font-size: 11px; color: var(--muted); opacity: 0.75; }
+  canvas { width: 100%; display: block; }
+
+  .danger-zone { margin-top: 10px; text-align: center; }
+  #clearBtn {
+    background: rgba(255,80,80,0.15); color: #ff9d9d; border: none;
+    padding: 10px 18px; border-radius: 14px; font-size: 13px; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>🌙 MalaTeya</h1>
+    <button id="menuBtn">☰ Меню</button>
+  </header>
+
+  <div id="status"></div>
+
+  <main>
+    <div class="btnrow sleep-row">
+      <button class="bigbtn sleep" id="sleepBtn">
+        <span class="emoji">😴</span>
+        <span>Сон</span>
+      </button>
+      <div class="quickcol">
+        <button class="quickbtn" data-type="sleep" data-min="10">-10 хв</button>
+        <button class="quickbtn" data-type="sleep" data-min="20">-20 хв</button>
+        <button class="quickbtn" data-type="sleep" data-min="30">-30 хв</button>
+      </div>
+    </div>
+    <div class="btnrow wake-row">
+      <button class="bigbtn wake" id="wakeBtn">
+        <span class="emoji">☀️</span>
+        <span>Пробудження</span>
+      </button>
+      <div class="quickcol">
+        <button class="quickbtn" data-type="wake" data-min="10">-10 хв</button>
+        <button class="quickbtn" data-type="wake" data-min="20">-20 хв</button>
+        <button class="quickbtn" data-type="wake" data-min="30">-30 хв</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="undoWrap"><button id="undoBtn">Скасувати останній запис</button></div>
+</div>
+
+<div id="toast"></div>
+
+<div id="overlay"></div>
+<div id="sheet">
+  <div class="sheet-head">
+    <h2>Меню</h2>
+    <button id="closeSheet">✕</button>
+  </div>
+  <div class="tabs">
+    <button class="tab active" data-tab="table">Таблиця</button>
+    <button class="tab" data-tab="chart">Графіки</button>
+  </div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'babySleepEvents_v1';
+
+  function loadEvents(){
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch(e){ return []; }
+  }
+  function saveEvents(ev){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(ev));
+  }
+  let events = loadEvents();
+
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  function fmtTime(ts){
+    const d = new Date(ts);
+    return d.toLocaleTimeString('uk-UA', {hour:'2-digit', minute:'2-digit'});
+  }
+  function fmtDate(ts){
+    const d = new Date(ts);
+    return d.toLocaleDateString('uk-UA', {day:'2-digit', month:'2-digit'});
+  }
+  function fmtDur(ms){
+    if (ms < 0) ms = 0;
+    const totalMin = Math.round(ms/60000);
+    const h = Math.floor(totalMin/60);
+    const m = totalMin % 60;
+    if (h <= 0) return m + ' хв';
+    return h + ' г ' + (m>0? m+' хв' : '');
+  }
+  function isSameDay(a,b){
+    const da = new Date(a), db = new Date(b);
+    return da.getFullYear()===db.getFullYear() && da.getMonth()===db.getMonth() && da.getDate()===db.getDate();
+  }
+
+  // ---------- Toast ----------
+  let toastTimer;
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=> t.classList.remove('show'), 1800);
+  }
+
+  // ---------- Recording ----------
+  function addEvent(type, minutesAgo){
+    minutesAgo = minutesAgo || 0;
+    const ts = Date.now() - minutesAgo*60000;
+    events.push({id: uid(), type, ts});
+    events.sort((a,b)=>a.ts-b.ts);
+    saveEvents(events);
+    const label = (type==='sleep' ? 'Сон' : 'Пробудження');
+    const suffix = minutesAgo>0 ? (' (-' + minutesAgo + ' хв)') : '';
+    showToast(label + ' о ' + fmtTime(ts) + suffix);
+    renderStatus();
+    if (sheetOpen) renderSheet();
+  }
+  function removeEvent(id){
+    events = events.filter(e=>e.id!==id);
+    saveEvents(events);
+    renderStatus();
+    renderSheet();
+  }
+  function undoLast(){
+    if (events.length===0) return;
+    events.sort((a,b)=>a.ts-b.ts);
+    const last = events.pop();
+    saveEvents(events);
+    showToast('Скасовано: ' + (last.type==='sleep'?'Сон':'Пробудження') + ' ' + fmtTime(last.ts));
+    renderStatus();
+    if (sheetOpen) renderSheet();
+  }
+
+  // ---------- Status ----------
+  let statusInterval;
+  function renderStatus(){
+    const box = document.getElementById('status');
+    const sleepBtn = document.getElementById('sleepBtn');
+    const wakeBtn = document.getElementById('wakeBtn');
+    sleepBtn.classList.remove('active');
+    wakeBtn.classList.remove('active');
+
+    if (events.length===0){
+      box.innerHTML = '<div class="big">Ще немає записів</div><div class="small">Натисніть кнопку, коли дитина засне або прокинеться</div>';
+      document.getElementById('undoWrap').style.visibility = 'hidden';
+      return;
+    }
+    document.getElementById('undoWrap').style.visibility = 'visible';
+    const sorted = [...events].sort((a,b)=>a.ts-b.ts);
+    const last = sorted[sorted.length-1];
+    if (last.type === 'sleep'){
+      sleepBtn.classList.add('active');
+      const mins = Math.floor((Date.now()-last.ts)/60000);
+      box.innerHTML = '<div class="big">😴 Спить</div><div class="small">з ' + fmtTime(last.ts) + ' · вже ' + fmtDur(Date.now()-last.ts) + '</div>';
+    } else {
+      wakeBtn.classList.add('active');
+      box.innerHTML = '<div class="big">☀️ Не спить</div><div class="small">прокинулась о ' + fmtTime(last.ts) + '</div>';
+    }
+  }
+
+  document.getElementById('sleepBtn').addEventListener('click', ()=>addEvent('sleep', 0));
+  document.getElementById('wakeBtn').addEventListener('click', ()=>addEvent('wake', 0));
+  document.getElementById('undoBtn').addEventListener('click', undoLast);
+  document.querySelectorAll('.quickbtn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      addEvent(btn.dataset.type, parseInt(btn.dataset.min, 10));
+    });
+  });
+
+  // ---------- Sheet / Menu ----------
+  let sheetOpen = false;
+  let currentTab = 'table';
+  const overlay = document.getElementById('overlay');
+  const sheet = document.getElementById('sheet');
+
+  function openSheet(){
+    sheetOpen = true;
+    overlay.classList.add('show');
+    sheet.classList.add('show');
+    renderSheet();
+  }
+  function closeSheetFn(){
+    sheetOpen = false;
+    overlay.classList.remove('show');
+    sheet.classList.remove('show');
+  }
+  document.getElementById('menuBtn').addEventListener('click', openSheet);
+  document.getElementById('closeSheet').addEventListener('click', closeSheetFn);
+  overlay.addEventListener('click', closeSheetFn);
+
+  document.querySelectorAll('.tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTab = btn.dataset.tab;
+      renderSheet();
+    });
+  });
+
+  function buildSessions(){
+    const sorted = [...events].sort((a,b)=>a.ts-b.ts);
+    const rows = [];
+    let pending = null;
+    for (const e of sorted){
+      if (e.type === 'sleep'){
+        if (pending) rows.push({sleep: pending, wake: null});
+        pending = e;
+      } else {
+        rows.push({sleep: pending, wake: e});
+        pending = null;
+      }
+    }
+    if (pending) rows.push({sleep: pending, wake: null});
+    return rows.reverse();
+  }
+
+  function renderSheet(){
+    const body = document.getElementById('sheetBody');
+    if (currentTab === 'table') renderTable(body);
+    else renderCharts(body);
+  }
+
+  function renderTable(body){
+    const rows = buildSessions();
+    if (rows.length===0){
+      body.innerHTML = '<div class="empty">Поки немає жодного запису.<br>Натисніть «Сон» або «Пробудження» на головному екрані.</div>';
+      return;
+    }
+    let html = '<table><thead><tr><th>Дата</th><th>Заснула</th><th>Прокинулась</th><th>Тривалість</th><th></th></tr></thead><tbody>';
+    for (const r of rows){
+      const dateSrc = r.sleep ? r.sleep.ts : r.wake.ts;
+      const sleepTime = r.sleep ? fmtTime(r.sleep.ts) : '—';
+      const wakeTime = r.wake ? fmtTime(r.wake.ts) : 'триває';
+      let dur = '—';
+      if (r.sleep && r.wake) dur = fmtDur(r.wake.ts - r.sleep.ts);
+      const delIds = [r.sleep? r.sleep.id: null, r.wake? r.wake.id: null].filter(Boolean);
+      html += '<tr><td>'+fmtDate(dateSrc)+'</td><td>'+sleepTime+'</td><td>'+wakeTime+'</td><td class="dur">'+dur+'</td>'+
+        '<td><button class="del" data-ids="'+delIds.join(',')+'">✕</button></td></tr>';
+    }
+    html += '</tbody></table>';
+    html += '<div class="danger-zone"><button id="clearBtn">Очистити всі дані</button></div>';
+    body.innerHTML = html;
+
+    body.querySelectorAll('.del').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const ids = btn.dataset.ids.split(',').filter(Boolean);
+        events = events.filter(e=>!ids.includes(e.id));
+        saveEvents(events);
+        renderStatus();
+        renderTable(body);
+      });
+    });
+    const clearBtn = document.getElementById('clearBtn');
+    if (clearBtn){
+      clearBtn.addEventListener('click', ()=>{
+        if (confirm('Видалити всі записи? Це не можна скасувати.')){
+          events = [];
+          saveEvents(events);
+          renderStatus();
+          renderTable(body);
+        }
+      });
+    }
+  }
+
+  // ---------- Charts (pure canvas, no deps) ----------
+  function dailyTotals(days){
+    const rows = buildSessions();
+    const map = {};
+    const today = new Date();
+    const labels = [];
+    for (let i=days-1; i>=0; i--){
+      const d = new Date(today);
+      d.setDate(d.getDate()-i);
+      const key = d.toDateString();
+      map[key] = {hours:0, count:0, label: d.toLocaleDateString('uk-UA',{day:'2-digit',month:'2-digit'})};
+      labels.push(key);
+    }
+    for (const r of rows){
+      if (!r.sleep) continue;
+      const end = r.wake ? r.wake.ts : Date.now();
+      const key = new Date(r.sleep.ts).toDateString();
+      if (map[key]){
+        map[key].hours += (end - r.sleep.ts)/3600000;
+        map[key].count += 1;
+      }
+    }
+    return labels.map(k=>map[k]);
+  }
+
+  // Average share of each hour-of-day (0-23) spent asleep, across all tracked days
+  function accumulateInterval(start, end, bucketMs){
+    let cur = start;
+    while (cur < end){
+      const curDate = new Date(cur);
+      const hour = curDate.getHours();
+      const nextBoundary = new Date(curDate);
+      nextBoundary.setMinutes(0,0,0);
+      nextBoundary.setHours(hour+1);
+      const segEnd = Math.min(end, nextBoundary.getTime());
+      bucketMs[hour] += segEnd - cur;
+      cur = segEnd;
+    }
+  }
+
+  function hourlyProfile(){
+    if (events.length===0) return null;
+    const rows = buildSessions();
+    const allTs = events.map(e=>e.ts);
+    const startDay = new Date(Math.min(...allTs));
+    startDay.setHours(0,0,0,0);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const dayCount = Math.max(1, Math.round((today - startDay)/86400000) + 1);
+
+    const bucketMs = new Array(24).fill(0);
+    for (const r of rows){
+      if (!r.sleep) continue;
+      const end = r.wake ? r.wake.ts : Date.now();
+      accumulateInterval(r.sleep.ts, end, bucketMs);
+    }
+    return bucketMs.map((ms,h)=>({
+      hour: h,
+      label: String(h),
+      value: Math.min(100, (ms/(dayCount*3600000))*100)
+    }));
+  }
+
+  function drawBarChart(canvas, data, opts){
+    opts = opts || {};
+    const dpr = window.devicePixelRatio || 1;
+    const cssW = canvas.clientWidth || 300;
+    const cssH = opts.height || 160;
+    canvas.width = cssW * dpr;
+    canvas.height = cssH * dpr;
+    canvas.style.height = cssH + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0,0,cssW,cssH);
+
+    const padL = 8, padR = 8, padT = 10, padB = 26;
+    const chartW = cssW - padL - padR;
+    const chartH = cssH - padT - padB;
+    const maxVal = opts.maxOverride ? opts.maxOverride : Math.max(1, ...data.map(d=>d.value)) * 1.15;
+    const barGap = data.length > 18 ? 2 : 6;
+    const barW = (chartW / data.length) - barGap;
+    const labelEvery = opts.labelEvery || 1;
+
+    // gridline
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, padT+chartH);
+    ctx.lineTo(padL+chartW, padT+chartH);
+    ctx.stroke();
+
+    data.forEach((d, i)=>{
+      const x = padL + i*(barW+barGap) + barGap/2;
+      const h = Math.max(2, (d.value/maxVal) * chartH);
+      const y = padT + chartH - h;
+      const grad = ctx.createLinearGradient(0,y,0,y+h);
+      grad.addColorStop(0, opts.color1 || '#ffb648');
+      grad.addColorStop(1, opts.color2 || '#ff7a45');
+      ctx.fillStyle = grad;
+      const r = Math.min(6, barW/2);
+      roundRect(ctx, x, y, barW, h, r);
+      ctx.fill();
+
+      if (i % labelEvery === 0){
+        ctx.fillStyle = 'rgba(244,241,255,0.65)';
+        ctx.font = '10px -apple-system';
+        ctx.textAlign = 'center';
+        ctx.fillText(d.label, x+barW/2, cssH - 8);
+      }
+
+      if (!opts.hideValueLabels && d.value > 0){
+        ctx.fillStyle = 'rgba(244,241,255,0.9)';
+        ctx.font = '10px -apple-system';
+        ctx.textAlign = 'center';
+        ctx.fillText(opts.fmt ? opts.fmt(d.value) : d.value.toFixed(1), x+barW/2, y-4);
+      }
+    });
+  }
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  function renderCharts(body){
+    if (events.length===0){
+      body.innerHTML = '<div class="empty">Немає даних для графіків.<br>Додайте хоча б один запис сну.</div>';
+      return;
+    }
+    body.innerHTML =
+      '<div class="chart-card"><h3>Денний огляд: % сну по годинах</h3><p class="sub">У середньому по всіх днях — яку частку цієї години дитина зазвичай спить (0–24 год)</p><canvas id="chartHourly"></canvas></div>' +
+      '<div class="chart-card"><h3>Годин сну на день (14 днів)</h3><canvas id="chartHours"></canvas></div>' +
+      '<div class="chart-card"><h3>Кількість епізодів сну на день</h3><canvas id="chartCount"></canvas></div>';
+    const totals = dailyTotals(14);
+    const hourly = hourlyProfile();
+    requestAnimationFrame(()=>{
+      if (hourly){
+        drawBarChart(document.getElementById('chartHourly'), hourly,
+          {color1:'#4fd1c5', color2:'#2a5f66', maxOverride:100, labelEvery:3, hideValueLabels:true, height:170});
+      }
+      drawBarChart(document.getElementById('chartHours'),
+        totals.map(t=>({label:t.label, value:t.hours})),
+        {color1:'#8b6cf0', color2:'#4b2f91', fmt: v=>v.toFixed(1)+'г'});
+      drawBarChart(document.getElementById('chartCount'),
+        totals.map(t=>({label:t.label, value:t.count})),
+        {color1:'#ffb648', color2:'#ff7a45', fmt: v=>String(Math.round(v))});
+    });
+  }
+
+  // ---------- Init ----------
+  renderStatus();
+  clearInterval(statusInterval);
+  statusInterval = setInterval(renderStatus, 30000);
+})();
+</script>
+</body>
+</html>

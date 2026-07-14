@@ -76,29 +76,54 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
     padding: 6px 18px 18px;
   }
-  .bigbtn {
+  .btnrow {
     flex: 1;
+    display: flex;
+    gap: 10px;
+  }
+  .bigbtn {
+    flex: 2.1;
     border: none;
-    border-radius: 28px;
+    border-radius: 26px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
     color: #fff;
-    font-size: 26px;
+    font-size: 20px;
     font-weight: 700;
     box-shadow: 0 10px 30px rgba(0,0,0,0.3);
     transition: transform 0.08s ease;
   }
   .bigbtn:active { transform: scale(0.97); }
-  .bigbtn .emoji { font-size: 54px; line-height: 1; }
+  .bigbtn .emoji { font-size: 40px; line-height: 1; }
   .bigbtn.sleep { background: linear-gradient(160deg, var(--sleep-1), var(--sleep-2)); }
   .bigbtn.wake { background: linear-gradient(160deg, var(--wake-1), var(--wake-2)); }
   .bigbtn.active { outline: 3px solid rgba(255,255,255,0.7); }
+
+  .quickcol {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .quickbtn {
+    flex: 1;
+    border: none;
+    border-radius: 16px;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.10);
+    transition: transform 0.08s ease, background 0.08s ease;
+  }
+  .quickbtn:active { transform: scale(0.95); background: rgba(255,255,255,0.2); }
+  .btnrow.sleep-row .quickbtn { background: rgba(91,60,196,0.28); }
+  .btnrow.wake-row .quickbtn { background: rgba(255,122,69,0.24); }
 
   #undoWrap { text-align: center; padding-bottom: 4px; }
   #undoBtn {
@@ -184,14 +209,28 @@
   <div id="status"></div>
 
   <main>
-    <button class="bigbtn sleep" id="sleepBtn">
-      <span class="emoji">😴</span>
-      <span>Заснула</span>
-    </button>
-    <button class="bigbtn wake" id="wakeBtn">
-      <span class="emoji">☀️</span>
-      <span>Прокинулась</span>
-    </button>
+    <div class="btnrow sleep-row">
+      <button class="bigbtn sleep" id="sleepBtn">
+        <span class="emoji">😴</span>
+        <span>Сон</span>
+      </button>
+      <div class="quickcol">
+        <button class="quickbtn" data-type="sleep" data-min="10">-10 хв</button>
+        <button class="quickbtn" data-type="sleep" data-min="20">-20 хв</button>
+        <button class="quickbtn" data-type="sleep" data-min="30">-30 хв</button>
+      </div>
+    </div>
+    <div class="btnrow wake-row">
+      <button class="bigbtn wake" id="wakeBtn">
+        <span class="emoji">☀️</span>
+        <span>Пробудження</span>
+      </button>
+      <div class="quickcol">
+        <button class="quickbtn" data-type="wake" data-min="10">-10 хв</button>
+        <button class="quickbtn" data-type="wake" data-min="20">-20 хв</button>
+        <button class="quickbtn" data-type="wake" data-min="30">-30 хв</button>
+      </div>
+    </div>
   </main>
 
   <div id="undoWrap"><button id="undoBtn">Скасувати останній запис</button></div>
@@ -261,11 +300,15 @@
   }
 
   // ---------- Recording ----------
-  function addEvent(type){
-    events.push({id: uid(), type, ts: Date.now()});
+  function addEvent(type, minutesAgo){
+    minutesAgo = minutesAgo || 0;
+    const ts = Date.now() - minutesAgo*60000;
+    events.push({id: uid(), type, ts});
     events.sort((a,b)=>a.ts-b.ts);
     saveEvents(events);
-    showToast((type==='sleep' ? 'Заснула' : 'Прокинулась') + ' о ' + fmtTime(Date.now()));
+    const label = (type==='sleep' ? 'Сон' : 'Пробудження');
+    const suffix = minutesAgo>0 ? (' (-' + minutesAgo + ' хв)') : '';
+    showToast(label + ' о ' + fmtTime(ts) + suffix);
     renderStatus();
     if (sheetOpen) renderSheet();
   }
@@ -280,7 +323,7 @@
     events.sort((a,b)=>a.ts-b.ts);
     const last = events.pop();
     saveEvents(events);
-    showToast('Скасовано: ' + (last.type==='sleep'?'Заснула':'Прокинулась') + ' ' + fmtTime(last.ts));
+    showToast('Скасовано: ' + (last.type==='sleep'?'Сон':'Пробудження') + ' ' + fmtTime(last.ts));
     renderStatus();
     if (sheetOpen) renderSheet();
   }
@@ -312,9 +355,14 @@
     }
   }
 
-  document.getElementById('sleepBtn').addEventListener('click', ()=>addEvent('sleep'));
-  document.getElementById('wakeBtn').addEventListener('click', ()=>addEvent('wake'));
+  document.getElementById('sleepBtn').addEventListener('click', ()=>addEvent('sleep', 0));
+  document.getElementById('wakeBtn').addEventListener('click', ()=>addEvent('wake', 0));
   document.getElementById('undoBtn').addEventListener('click', undoLast);
+  document.querySelectorAll('.quickbtn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      addEvent(btn.dataset.type, parseInt(btn.dataset.min, 10));
+    });
+  });
 
   // ---------- Sheet / Menu ----------
   let sheetOpen = false;
@@ -372,7 +420,7 @@
   function renderTable(body){
     const rows = buildSessions();
     if (rows.length===0){
-      body.innerHTML = '<div class="empty">Поки немає жодного запису.<br>Натисніть «Заснула» або «Прокинулась» на головному екрані.</div>';
+      body.innerHTML = '<div class="empty">Поки немає жодного запису.<br>Натисніть «Сон» або «Пробудження» на головному екрані.</div>';
       return;
     }
     let html = '<table><thead><tr><th>Дата</th><th>Заснула</th><th>Прокинулась</th><th>Тривалість</th><th></th></tr></thead><tbody>';
