@@ -192,6 +192,22 @@
   .chart-card .sub { margin: 0 0 10px; font-size: 11px; color: var(--muted); opacity: 0.75; }
   canvas { width: 100%; display: block; }
 
+  .data-card { background: var(--card-bg); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .data-card h3 { margin: 0 0 6px; font-size: 15px; }
+  .data-card p { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .actbtn {
+    display: block; width: 100%; border: none; border-radius: 14px;
+    padding: 14px; margin-top: 8px; font-size: 15px; font-weight: 700; color: #fff;
+    background: linear-gradient(135deg, var(--sleep-1), var(--wake-2));
+  }
+  .actbtn.secondary { background: rgba(255,255,255,0.12); color: var(--text); }
+  .actbtn:active { transform: scale(0.98); }
+  #exportText {
+    width: 100%; height: 140px; margin-top: 10px; border-radius: 12px; border: none;
+    background: rgba(0,0,0,0.25); color: var(--text); font-size: 11px; padding: 10px;
+    font-family: ui-monospace, Menlo, monospace; -webkit-user-select: text; user-select: text;
+  }
+
   .danger-zone { margin-top: 10px; text-align: center; }
   #clearBtn {
     background: rgba(255,80,80,0.15); color: #ff9d9d; border: none;
@@ -247,6 +263,7 @@
   <div class="tabs">
     <button class="tab active" data-tab="table">Таблиця</button>
     <button class="tab" data-tab="chart">Графіки</button>
+    <button class="tab" data-tab="data">Дані</button>
   </div>
   <div class="sheet-body" id="sheetBody"></div>
 </div>
@@ -414,7 +431,123 @@
   function renderSheet(){
     const body = document.getElementById('sheetBody');
     if (currentTab === 'table') renderTable(body);
+    else if (currentTab === 'data') renderData(body);
     else renderCharts(body);
+  }
+
+  // ---------- Export / Import ----------
+  function pad2(n){ return String(n).padStart(2,'0'); }
+  function localIso(ts){
+    const d = new Date(ts);
+    return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes());
+  }
+  function buildExport(){
+    const sorted = [...events].sort((a,b)=>a.ts-b.ts);
+    let tz = '';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
+    return {
+      app: 'MalaTeya',
+      format: 1,
+      exportedAt: new Date().toISOString(),
+      timezone: tz,
+      count: sorted.length,
+      events: sorted.map(e=>({id: e.id, type: e.type, ts: e.ts, local: localIso(e.ts)}))
+    };
+  }
+  function exportFileName(){
+    const d = new Date();
+    return 'malateya-' + d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()) + '.json';
+  }
+
+  async function shareExport(){
+    const json = JSON.stringify(buildExport(), null, 1);
+    const name = exportFileName();
+    try {
+      const file = new File([json], name, {type: 'application/json'});
+      if (navigator.canShare && navigator.canShare({files: [file]})){
+        await navigator.share({files: [file], title: 'MalaTeya — дані сну'});
+        return;
+      }
+    } catch(e){
+      if (e && e.name === 'AbortError') return; // user closed the share sheet
+    }
+    // Fallback: download the file
+    try {
+      const blob = new Blob([json], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url), 5000);
+      showToast('Файл збережено: ' + name);
+    } catch(e){
+      showToast('Не вдалося. Спробуйте «Скопіювати як текст»');
+    }
+  }
+
+  async function copyExport(){
+    const json = JSON.stringify(buildExport());
+    const ta = document.getElementById('exportText');
+    ta.style.display = 'block';
+    ta.value = json;
+    try {
+      await navigator.clipboard.writeText(json);
+      showToast('Скопійовано — вставте в месенджер');
+    } catch(e){
+      ta.focus(); ta.select();
+      showToast('Виділіть текст нижче і скопіюйте');
+    }
+  }
+
+  function importFromFile(file){
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      let data;
+      try { data = JSON.parse(reader.result); } catch(e){ showToast('Це не файл MalaTeya'); return; }
+      const list = Array.isArray(data) ? data : (data && Array.isArray(data.events) ? data.events : null);
+      if (!list){ showToast('Це не файл MalaTeya'); return; }
+      const have = new Set(events.map(e=>e.id));
+      let added = 0;
+      for (const e of list){
+        if (!e || (e.type!=='sleep' && e.type!=='wake') || typeof e.ts!=='number') continue;
+        const id = e.id || uid();
+        if (have.has(id)) continue;
+        events.push({id, type: e.type, ts: e.ts});
+        have.add(id); added++;
+      }
+      events.sort((a,b)=>a.ts-b.ts);
+      saveEvents(events);
+      renderStatus();
+      renderSheet();
+      showToast(added ? ('Додано записів: ' + added) : 'Нових записів немає');
+    };
+    reader.readAsText(file);
+  }
+
+  function renderData(body){
+    const n = events.length;
+    let range = 'записів поки немає';
+    if (n){
+      const ts = events.map(e=>e.ts);
+      range = n + ' записів · з ' + fmtDate(Math.min(...ts)) + ' по ' + fmtDate(Math.max(...ts));
+    }
+    body.innerHTML =
+      '<div class="data-card"><h3>📤 Експорт даних</h3>' +
+        '<p>' + range + '.<br>Надішліть файл у Telegram, Viber чи пошту — записи на цьому телефоні залишаться.</p>' +
+        '<button class="actbtn" id="shareBtn">📤 Надіслати файл</button>' +
+        '<button class="actbtn secondary" id="copyBtn">📋 Скопіювати як текст</button>' +
+        '<textarea id="exportText" readonly style="display:none"></textarea>' +
+      '</div>' +
+      '<div class="data-card"><h3>📥 Імпорт</h3>' +
+        '<p>Додати записи з файлу MalaTeya (наприклад, з резервної копії). Наявні записи не дублюються.</p>' +
+        '<button class="actbtn secondary" id="importBtn">📥 Вибрати файл</button>' +
+        '<input type="file" id="importInput" accept=".json,application/json,text/plain" style="display:none">' +
+      '</div>';
+    document.getElementById('shareBtn').addEventListener('click', shareExport);
+    document.getElementById('copyBtn').addEventListener('click', copyExport);
+    const input = document.getElementById('importInput');
+    document.getElementById('importBtn').addEventListener('click', ()=>input.click());
+    input.addEventListener('change', ()=>{ if (input.files && input.files[0]) importFromFile(input.files[0]); input.value=''; });
   }
 
   function renderTable(body){
