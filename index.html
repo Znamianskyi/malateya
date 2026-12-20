@@ -208,6 +208,17 @@
     font-family: ui-monospace, Menlo, monospace; -webkit-user-select: text; user-select: text;
   }
 
+  .plan-table td, .plan-table th { padding: 8px 4px; }
+  .plan-table td.num, .plan-table th.num { text-align: right; white-space: nowrap; }
+  .plan-table tr.total td { font-weight: 800; color: #ffd28a; border-top: 1px solid rgba(255,255,255,0.25); }
+  .plan-table tr.sub td { color: var(--muted); font-size: 12px; }
+  .plan-big { font-size: 15px; line-height: 1.5; margin: 0 0 4px; }
+  .plan-big b { color: #ffd28a; }
+  .plan-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; color: var(--text); }
+  .plan-list li { margin-bottom: 2px; }
+  .plan-list .t { color: var(--muted); }
+  .plan-formula { background: rgba(0,0,0,0.22); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.5; margin-top: 8px; }
+
   .danger-zone { margin-top: 10px; text-align: center; }
   #clearBtn {
     background: rgba(255,80,80,0.15); color: #ff9d9d; border: none;
@@ -264,6 +275,7 @@
     <button class="tab active" data-tab="table">Таблиця</button>
     <button class="tab" data-tab="chart">Графіки</button>
     <button class="tab" data-tab="data">Дані</button>
+    <button class="tab" data-tab="plan">План</button>
   </div>
   <div class="sheet-body" id="sheetBody"></div>
 </div>
@@ -432,7 +444,103 @@
     const body = document.getElementById('sheetBody');
     if (currentTab === 'table') renderTable(body);
     else if (currentTab === 'data') renderData(body);
+    else if (currentTab === 'plan') renderPlan(body);
     else renderCharts(body);
+  }
+
+  // ---------- Weekly plan (approximate, agreed 21.12.2026) ----------
+  // Inputs: change these numbers when the situation changes; everything else is recalculated.
+  const PLAN = {
+    childAwakeDay: 11,     // h/day Teya is awake (MalaTeya data, 20.11–20.12.2026)
+    napDay: 2.4,           // h/day of daytime sleep; mom lies next to her the whole time
+    nightDay: 1,           // h/night mom gets up to Teya
+    helperChildWeek: 2,    // h/week the helper spends with Teya (4 visits × 0.5 h)
+    togetherWeek: 6.5,     // h/week all three together (shops 2 × 1.5 h + trips ≈ 3.5 h)
+    dadWorkWeek: 44,       // Mon–Fri 8 h + Sun 4 h, Sat off
+    houseDay: 1,           // h/day housework, each
+    freeDay: 3,            // h/day free time, each
+    dadWeekdayEvening: 2.5,// h dad takes Teya on Mon–Fri evenings
+    dadSaturday: 4         // h dad takes Teya on Saturday (Sunday = the rest)
+  };
+
+  function calcPlan(p){
+    const childTotal = 7*p.childAwakeDay + 7*p.nightDay + 7*p.napDay/2 - p.helperChildWeek;
+    const dadSolo = (childTotal - p.togetherWeek - p.dadWorkWeek) / 2;
+    const momNap = 7*p.napDay/2;
+    const momNight = 7*p.nightDay;
+    const momSolo = 7*p.childAwakeDay - p.togetherWeek - dadSolo - p.helperChildWeek;
+    const house = 7*p.houseDay, free = 7*p.freeDay;
+    const dadBusy = p.dadWorkWeek + house + p.togetherWeek + dadSolo;
+    const momBusy = house + p.togetherWeek + momSolo + momNight + momNap;
+    const dadSunday = dadSolo - 5*p.dadWeekdayEvening - p.dadSaturday;
+    return {childTotal, dadSolo, momSolo, momNap, momNight, house, free, dadBusy, momBusy, dadSunday,
+      dadRest: 168 - dadBusy - free, momRest: 168 - momBusy - free};
+  }
+
+  function h(x){
+    const r = Math.round(x*10 + 1e-9)/10;
+    return String(r).replace('.', ',');
+  }
+
+  function renderPlan(body){
+    const p = PLAN, c = calcPlan(p);
+    const row = (label, dad, mom, cls) =>
+      '<tr' + (cls ? ' class="'+cls+'"' : '') + '><td>' + label + '</td><td class="num">' + dad + '</td><td class="num">' + mom + '</td></tr>';
+    body.innerHTML =
+      '<div class="data-card"><h3>📋 Приблизний план на тиждень</h3>' +
+        '<p class="plan-big">Кожен зайнятий <b>≈' + h(c.dadBusy) + ' год</b> на тиждень (≈' + h(c.dadBusy/7) + ' на день) ' +
+        'і має <b>' + h(c.free) + ' год</b> вільного часу.</p>' +
+        '<p>Це орієнтир. Коли почнемо записувати час, тут можна буде порівняти план з тим, як вийшло насправді.</p>' +
+      '</div>' +
+
+      '<div class="data-card"><h3>⚖️ Тиждень, години</h3>' +
+        '<table class="plan-table"><thead><tr><th></th><th class="num">Тато</th><th class="num">Мама</th></tr></thead><tbody>' +
+        row('💼 Робота', h(p.dadWorkWeek), '—') +
+        row('🧹 Домашні справи', h(c.house), h(c.house)) +
+        row('👨‍👩‍👧 Утрьох', h(p.togetherWeek), h(p.togetherWeek)) +
+        row('👶 З Теєю наодинці', h(c.dadSolo), h(c.momSolo)) +
+        row('🌙 Нічні пробудження', '—', h(c.momNight)) +
+        row('🛏 Денний сон поряд (½)', '—', h(c.momNap)) +
+        row('Разом зайнятий', h(c.dadBusy), h(c.momBusy), 'total') +
+        row('☕ Вільний час', h(c.free), h(c.free)) +
+        row('у т.ч. денний сон поряд (½)', '', h(c.momNap), 'sub') +
+        row('😴 Сон і решта', h(c.dadRest), h(c.momRest)) +
+        '</tbody></table>' +
+      '</div>' +
+
+      '<div class="data-card"><h3>👨 Тато з Теєю наодинці: ≈' + h(c.dadSolo) + ' год</h3>' +
+        '<ul class="plan-list">' +
+          '<li><b>Пн–Пт</b> по ' + h(p.dadWeekdayEvening) + ' год увечері <span class="t">(≈20:30–23:00: вечеря, купання, вкладання)</span></li>' +
+          '<li><b>Субота</b> — ' + h(p.dadSaturday) + ' год <span class="t">(наприклад, ранок до денного сну)</span></li>' +
+          '<li><b>Неділя</b> — ' + h(c.dadSunday) + ' год <span class="t">(після роботи)</span></li>' +
+          '<li>Магазини й поїздки — утрьох, рахуються обом</li>' +
+        '</ul>' +
+      '</div>' +
+
+      '<div class="data-card"><h3>🗓 Типовий будній день</h3>' +
+        '<ul class="plan-list">' +
+          '<li><b>≈09:30</b> Тея прокидається — з мамою <span class="t">(тато працює)</span></li>' +
+          '<li><b>≈14:00–16:30</b> денний сон — мама поряд <span class="t">(половина — з Теєю, половина — вільний час)</span></li>' +
+          '<li><b>16:30–20:30</b> — з мамою</li>' +
+          '<li><b>20:30–23:00</b> — з татом. Мама: 1 год домашніх справ + 1,5 год вільного часу</li>' +
+          '<li><b>Ніч</b> — мама встає до Теї <span class="t">(≈1 год)</span></li>' +
+          '<li>У дні помічниці (4 рази на тиждень по 2 год) вона готує/прибирає і ≈0,5 год грається з Теєю</li>' +
+        '</ul>' +
+      '</div>' +
+
+      '<div class="data-card"><h3>🧮 З чого це пораховано</h3>' +
+        '<ul class="plan-list">' +
+          '<li>Тея не спить ≈' + h(p.childAwakeDay) + ' год на день, денний сон ≈' + h(p.napDay) + ' год <span class="t">(записи MalaTeya, 20.11–20.12)</span></li>' +
+          '<li>Уночі мама встає ≈' + h(p.nightDay) + ' год</li>' +
+          '<li>Денний сон поряд: половина — час з Теєю, половина — вільний</li>' +
+          '<li>Помічниця з Теєю ≈' + h(p.helperChildWeek) + ' год на тиждень</li>' +
+          '<li>Утрьох ≈' + h(p.togetherWeek) + ' год <span class="t">(магазини 2 × 1,5 год + поїздки ≈3,5 год)</span> — рахується обом</li>' +
+          '<li>Робота тата ' + h(p.dadWorkWeek) + ' год <span class="t">(Пн–Пт по 8, Нд 4, Сб вихідний)</span></li>' +
+          '<li>Домашні справи по ' + h(p.houseDay) + ' год і вільний час по ' + h(p.freeDay) + ' год на день кожному</li>' +
+        '</ul>' +
+        '<div class="plan-formula">Усього з Теєю за тиждень: <b>' + h(c.childTotal) + ' год</b>.<br>' +
+          'Тато з Теєю наодинці = (усе з Теєю − утрьох − робота тата) ÷ 2</div>' +
+      '</div>';
   }
 
   // ---------- Export / Import ----------
