@@ -63,6 +63,11 @@
     gap: 6px;
   }
   #menuBtn:active { background: rgba(255,255,255,0.18); }
+  .hdr-right { display: flex; gap: 8px; align-items: center; }
+  #whoBtn {
+    background: var(--card-bg); border: none; color: var(--text);
+    font-size: 13px; font-weight: 600; padding: 9px 12px; border-radius: 20px;
+  }
 
   #status {
     text-align: center;
@@ -83,6 +88,7 @@
     flex: 1;
     display: flex;
     gap: 10px;
+    min-height: 92px;
   }
   .bigbtn {
     flex: 2.1;
@@ -125,6 +131,80 @@
   .btnrow.sleep-row .quickbtn { background: rgba(91,60,196,0.28); }
   .btnrow.wake-row .quickbtn { background: rgba(255,122,69,0.24); }
 
+  #actPanel { background: rgba(255,255,255,0.06); border-radius: 22px; padding: 12px; }
+  #actStatus { font-size: 14px; font-weight: 700; text-align: center; margin: 2px 0 10px; min-height: 19px; }
+  #actStatus .small { color: var(--muted); font-weight: 500; }
+  .actgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .abtn {
+    border: none; border-radius: 14px; padding: 9px 2px 8px; background: rgba(255,255,255,0.10);
+    color: var(--text); font-size: 21px; line-height: 1.1; display: flex; flex-direction: column;
+    align-items: center; gap: 4px; transition: transform 0.08s ease;
+  }
+  .abtn span { font-size: 11px; font-weight: 700; }
+  .abtn:active { transform: scale(0.95); }
+  .abtn.on { background: linear-gradient(135deg, #4fd1c5, #2a7f8a); outline: 2px solid rgba(255,255,255,0.75); }
+  .abtn.stop { background: rgba(255,80,80,0.18); }
+  .lateRow { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .lateRow button {
+    flex: 1; border: none; border-radius: 10px; padding: 7px 0; background: rgba(255,255,255,0.08);
+    color: var(--text); font-size: 12px; font-weight: 700;
+  }
+  .lateRow button.sel { background: #ffb648; color: #2a1a00; }
+
+  #modalWrap {
+    position: fixed; inset: 0; background: rgba(10,6,30,0.6); z-index: 120;
+    display: none; align-items: flex-end; justify-content: center;
+  }
+  #modalWrap.show { display: flex; }
+  #modal {
+    background: #2b2058; width: 100%; max-width: 520px; border-radius: 22px 22px 0 0;
+    padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); max-height: 90%; overflow-y: auto;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
+  }
+  #modal h3 { margin: 0 0 14px; font-size: 17px; }
+  #modal p { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .fld { margin-bottom: 12px; }
+  .fld label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .fld input, .fld select {
+    width: 100%; padding: 11px 12px; border-radius: 12px; border: none; background: rgba(255,255,255,0.12);
+    color: var(--text); font-size: 16px; font-family: inherit; color-scheme: dark;
+    -webkit-user-select: text; user-select: text; min-height: 44px;
+  }
+  .fld select option { background: #2b2058; }
+  .seg { display: flex; gap: 8px; }
+  .seg button {
+    flex: 1; border: none; border-radius: 12px; padding: 12px 0; background: rgba(255,255,255,0.10);
+    color: var(--text); font-size: 15px; font-weight: 700;
+  }
+  .seg button.sel { background: linear-gradient(135deg, var(--sleep-1), var(--wake-2)); }
+  .mbtns { display: flex; gap: 8px; margin-top: 8px; }
+  .mbtns button {
+    flex: 1; border: none; border-radius: 14px; padding: 13px; font-size: 15px; font-weight: 700;
+    background: rgba(255,255,255,0.12); color: var(--text);
+  }
+  .mbtns button.primary { background: linear-gradient(135deg, var(--sleep-1), var(--wake-2)); color: #fff; }
+  .mbtns button.danger { background: rgba(255,80,80,0.16); color: #ff9d9d; }
+  .whobig { flex: 1; border: none; border-radius: 18px; padding: 22px 0; font-size: 20px; font-weight: 800;
+    color: #fff; background: linear-gradient(135deg, var(--sleep-1), var(--wake-2)); }
+
+  .weeknav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+  .weeknav button {
+    border: none; background: var(--card-bg); color: var(--text); width: 38px; height: 38px;
+    border-radius: 50%; font-size: 18px; font-weight: 700;
+  }
+  .weeknav button:disabled { opacity: 0.3; }
+  .weeknav .wk { text-align: center; flex: 1; }
+  .weeknav .wk b { display: block; font-size: 15px; }
+  .weeknav .wk span { font-size: 12px; color: var(--muted); }
+  .plan-table .pl { color: var(--muted); font-size: 11px; font-weight: 500; }
+  .entry { display: flex; align-items: center; gap: 10px; padding: 10px 2px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .entry .e-main { flex: 1; min-width: 0; }
+  .entry .e-t { font-size: 13.5px; font-weight: 600; }
+  .entry .e-s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .entry .e-d { font-weight: 700; color: #ffd28a; font-size: 13px; white-space: nowrap; }
+  .entry .e-ed { color: var(--muted); font-size: 16px; }
+  .addbtn { margin-top: 10px; }
+
   #undoWrap { text-align: center; padding-bottom: 4px; }
   #undoBtn {
     background: none; border: none; color: var(--muted);
@@ -132,7 +212,8 @@
   }
 
   #toast {
-    position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%) translateY(20px);
+    position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 76px); transform: translateX(-50%) translateY(-12px);
+    max-width: 90%; text-align: center;
     background: rgba(20,14,50,0.95); color: #fff; padding: 10px 18px; border-radius: 14px;
     font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none;
     transition: all 0.25s ease; box-shadow: 0 6px 20px rgba(0,0,0,0.4);
@@ -170,11 +251,11 @@
   }
 
   .tabs {
-    display: flex; gap: 8px; padding: 4px 18px 14px;
+    display: flex; gap: 6px; padding: 4px 18px 14px;
   }
   .tab {
-    flex: 1; text-align: center; padding: 9px 0; border-radius: 12px;
-    background: var(--card-bg); font-size: 14px; font-weight: 600; border: none; color: var(--text);
+    flex: 1; text-align: center; padding: 9px 0; border-radius: 12px; min-width: 0;
+    background: var(--card-bg); font-size: 13px; font-weight: 600; border: none; color: var(--text);
   }
   .tab.active { background: linear-gradient(135deg, var(--sleep-1), var(--wake-1)); }
 
@@ -185,6 +266,8 @@
   td { padding: 9px 4px; border-top: 1px solid rgba(255,255,255,0.08); vertical-align: middle; }
   td.dur { font-weight: 700; color: #ffd28a; white-space: nowrap; }
   .del { background: none; border: none; color: #ff8a8a; font-size: 18px; padding: 2px 6px; }
+  .edit { background: none; border: none; color: var(--muted); font-size: 16px; padding: 2px 6px; }
+  td.acts { white-space: nowrap; text-align: right; }
   .empty { text-align: center; color: var(--muted); padding: 40px 10px; font-size: 14px; }
 
   .chart-card { background: var(--card-bg); border-radius: 16px; padding: 14px; margin-bottom: 16px; }
@@ -230,7 +313,10 @@
 <div id="app">
   <header>
     <h1>🌙 MalaTeya</h1>
-    <button id="menuBtn">☰ Меню</button>
+    <div class="hdr-right">
+      <button id="whoBtn"></button>
+      <button id="menuBtn">☰ Меню</button>
+    </div>
   </header>
 
   <div id="status"></div>
@@ -258,6 +344,27 @@
         <button class="quickbtn" data-type="wake" data-min="30">-30 хв</button>
       </div>
     </div>
+
+    <section id="actPanel">
+      <div id="actStatus"></div>
+      <div class="actgrid">
+        <button class="abtn" data-act="child">👶<span>З Теєю</span></button>
+        <button class="abtn" data-act="together">👨‍👩‍👧<span>Утрьох</span></button>
+        <button class="abtn" data-act="house">🧹<span>Домашні</span></button>
+        <button class="abtn" data-act="work">💼<span>Робота</span></button>
+        <button class="abtn" data-act="free">☕<span>Вільний</span></button>
+        <button class="abtn" data-act="nap">🛏<span>Лежу поряд</span></button>
+        <button class="abtn" data-act="night">🌙<span>Ніч з Теєю</span></button>
+        <button class="abtn stop" id="stopBtn">⏹<span>Стоп</span></button>
+      </div>
+      <div class="lateRow">
+        <span>Почато:</span>
+        <button data-late="0">зараз</button>
+        <button data-late="10">−10 хв</button>
+        <button data-late="20">−20 хв</button>
+        <button data-late="30">−30 хв</button>
+      </div>
+    </section>
   </main>
 
   <div id="undoWrap"><button id="undoBtn">Скасувати останній запис</button></div>
@@ -272,13 +379,16 @@
     <button id="closeSheet">✕</button>
   </div>
   <div class="tabs">
-    <button class="tab active" data-tab="table">Таблиця</button>
+    <button class="tab active" data-tab="table">Сон</button>
     <button class="tab" data-tab="chart">Графіки</button>
-    <button class="tab" data-tab="data">Дані</button>
+    <button class="tab" data-tab="week">Тиждень</button>
     <button class="tab" data-tab="plan">План</button>
+    <button class="tab" data-tab="data">Дані</button>
   </div>
   <div class="sheet-body" id="sheetBody"></div>
 </div>
+
+<div id="modalWrap"><div id="modal"></div></div>
 
 <script>
 (function(){
@@ -445,6 +555,7 @@
     if (currentTab === 'table') renderTable(body);
     else if (currentTab === 'data') renderData(body);
     else if (currentTab === 'plan') renderPlan(body);
+    else if (currentTab === 'week') renderWeek(body);
     else renderCharts(body);
   }
 
@@ -555,11 +666,16 @@
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch(e){}
     return {
       app: 'MalaTeya',
-      format: 1,
+      format: 2,
       exportedAt: new Date().toISOString(),
       timezone: tz,
+      phone: who || '',
       count: sorted.length,
-      events: sorted.map(e=>({id: e.id, type: e.type, ts: e.ts, local: localIso(e.ts)}))
+      events: sorted.map(e=>({id: e.id, type: e.type, ts: e.ts, local: localIso(e.ts)})),
+      entries: [...entries].sort((a,b)=>a.start-b.start).map(e=>({
+        id: e.id, who: e.who, type: e.type, start: e.start, end: e.end,
+        local: localIso(e.start) + ' – ' + (e.end==null ? '…' : localIso(e.end))
+      }))
     };
   }
   function exportFileName(){
@@ -573,7 +689,7 @@
     try {
       const file = new File([json], name, {type: 'application/json'});
       if (navigator.canShare && navigator.canShare({files: [file]})){
-        await navigator.share({files: [file], title: 'MalaTeya — дані сну'});
+        await navigator.share({files: [file], title: 'MalaTeya — дані'});
         return;
       }
     } catch(e){
@@ -613,21 +729,34 @@
       let data;
       try { data = JSON.parse(reader.result); } catch(e){ showToast('Це не файл MalaTeya'); return; }
       const list = Array.isArray(data) ? data : (data && Array.isArray(data.events) ? data.events : null);
-      if (!list){ showToast('Це не файл MalaTeya'); return; }
+      const elist = data && Array.isArray(data.entries) ? data.entries : null;
+      if (!list && !elist){ showToast('Це не файл MalaTeya'); return; }
       const have = new Set(events.map(e=>e.id));
       let added = 0;
-      for (const e of list){
+      for (const e of (list || [])){
         if (!e || (e.type!=='sleep' && e.type!=='wake') || typeof e.ts!=='number') continue;
         const id = e.id || uid();
         if (have.has(id)) continue;
         events.push({id, type: e.type, ts: e.ts});
         have.add(id); added++;
       }
+      const haveE = new Set(entries.map(e=>e.id));
+      let addedE = 0;
+      for (const e of (elist || [])){
+        if (!e || !WHO[e.who] || !ACTS[e.type] || typeof e.start!=='number') continue;
+        if (e.end!=null && typeof e.end!=='number') continue;
+        const id = e.id || uid();
+        if (haveE.has(id)) continue;
+        entries.push({id, who: e.who, type: e.type, start: e.start, end: e.end==null ? null : e.end});
+        haveE.add(id); addedE++;
+      }
       events.sort((a,b)=>a.ts-b.ts);
       saveEvents(events);
+      saveEntries();
       renderStatus();
+      renderActivity();
       renderSheet();
-      showToast(added ? ('Додано записів: ' + added) : 'Нових записів немає');
+      showToast((added || addedE) ? ('Додано: сон — ' + added + ', час — ' + addedE) : 'Нових записів немає');
     };
     reader.readAsText(file);
   }
@@ -640,17 +769,22 @@
       range = n + ' записів · з ' + fmtDate(Math.min(...ts)) + ' по ' + fmtDate(Math.max(...ts));
     }
     body.innerHTML =
+      '<div class="data-card"><h3>📱 Цей телефон</h3>' +
+        '<p>Кнопки часу записуються на: <b>' + (who ? WHO[who] : 'ще не вибрано') + '</b></p>' +
+        '<button class="actbtn secondary" id="whoChange">Змінити</button>' +
+      '</div>' +
       '<div class="data-card"><h3>📤 Експорт даних</h3>' +
-        '<p>' + range + '.<br>Надішліть файл у Telegram, Viber чи пошту — записи на цьому телефоні залишаться.</p>' +
+        '<p>Сон: ' + range + '. Записів часу: ' + entries.length + '.<br>Надішліть файл у Telegram, Viber чи пошту — записи на цьому телефоні залишаться.</p>' +
         '<button class="actbtn" id="shareBtn">📤 Надіслати файл</button>' +
         '<button class="actbtn secondary" id="copyBtn">📋 Скопіювати як текст</button>' +
         '<textarea id="exportText" readonly style="display:none"></textarea>' +
       '</div>' +
       '<div class="data-card"><h3>📥 Імпорт</h3>' +
-        '<p>Додати записи з файлу MalaTeya (наприклад, з резервної копії). Наявні записи не дублюються.</p>' +
+        '<p>Додати записи з файлу MalaTeya: резервна копія або файл з другого телефону (так у «Тижні» з\'являться записи і тата, і мами). Наявні записи не дублюються.</p>' +
         '<button class="actbtn secondary" id="importBtn">📥 Вибрати файл</button>' +
         '<input type="file" id="importInput" accept=".json,application/json,text/plain" style="display:none">' +
       '</div>';
+    document.getElementById('whoChange').addEventListener('click', askWho);
     document.getElementById('shareBtn').addEventListener('click', shareExport);
     document.getElementById('copyBtn').addEventListener('click', copyExport);
     const input = document.getElementById('importInput');
@@ -673,12 +807,16 @@
       if (r.sleep && r.wake) dur = fmtDur(r.wake.ts - r.sleep.ts);
       const delIds = [r.sleep? r.sleep.id: null, r.wake? r.wake.id: null].filter(Boolean);
       html += '<tr><td>'+fmtDate(dateSrc)+'</td><td>'+sleepTime+'</td><td>'+wakeTime+'</td><td class="dur">'+dur+'</td>'+
-        '<td><button class="del" data-ids="'+delIds.join(',')+'">✕</button></td></tr>';
+        '<td class="acts"><button class="edit" data-s="'+(r.sleep?r.sleep.id:'')+'" data-w="'+(r.wake?r.wake.id:'')+'">✎</button>' +
+        '<button class="del" data-ids="'+delIds.join(',')+'">✕</button></td></tr>';
     }
     html += '</tbody></table>';
     html += '<div class="danger-zone"><button id="clearBtn">Очистити всі дані</button></div>';
     body.innerHTML = html;
 
+    body.querySelectorAll('.edit').forEach(btn=>{
+      btn.addEventListener('click', ()=>editSleep(btn.dataset.s, btn.dataset.w));
+    });
     body.querySelectorAll('.del').forEach(btn=>{
       btn.addEventListener('click', ()=>{
         const ids = btn.dataset.ids.split(',').filter(Boolean);
@@ -699,6 +837,320 @@
         }
       });
     }
+  }
+
+  // ---------- Time tracking (mom & dad) ----------
+  const ENTRY_KEY = 'timeEntries_v1';
+  const WHO_KEY = 'whoAmI_v1';
+  const ACTS = {
+    child:    {e:'👶', n:'З Теєю'},
+    together: {e:'👨‍👩‍👧', n:'Утрьох'},
+    house:    {e:'🧹', n:'Домашні'},
+    work:     {e:'💼', n:'Робота'},
+    free:     {e:'☕', n:'Вільний'},
+    nap:      {e:'🛏', n:'Лежу поряд'},
+    night:    {e:'🌙', n:'Ніч з Теєю'}
+  };
+  const WHO = {dad:'👨 Тато', mom:'👩 Мама'};
+
+  function loadEntries(){
+    try {
+      const raw = localStorage.getItem(ENTRY_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch(e){ return []; }
+  }
+  function saveEntries(){
+    try { localStorage.setItem(ENTRY_KEY, JSON.stringify(entries)); } catch(e){}
+  }
+  let entries = loadEntries();
+  let who = null;
+  try { who = localStorage.getItem(WHO_KEY); } catch(e){}
+  if (!WHO[who]) who = null;
+  let lateMin = 0;
+
+  function openEntry(w){ return entries.find(e=>e.who===w && e.end==null); }
+
+  function closeEntryAt(cur, t){
+    if (t <= cur.start) entries = entries.filter(e=>e!==cur);
+    else cur.end = t;
+  }
+
+  function startAct(type){
+    if (!who){ askWho(); return; }
+    const cur = openEntry(who);
+    if (cur && cur.type === type){ stopAct(); return; }
+    const t = Date.now() - lateMin*60000;
+    if (cur) closeEntryAt(cur, t);
+    entries.push({id: uid(), who, type, start: t, end: null});
+    saveEntries();
+    showToast(ACTS[type].e + ' ' + ACTS[type].n + ' з ' + fmtTime(t));
+    lateMin = 0;
+    renderActivity();
+    if (sheetOpen) renderSheet();
+  }
+  function stopAct(){
+    if (!who){ askWho(); return; }
+    const cur = openEntry(who);
+    if (!cur){ showToast('Зараз нічого не записується'); lateMin = 0; renderActivity(); return; }
+    const t = Date.now() - lateMin*60000;
+    closeEntryAt(cur, t);
+    saveEntries();
+    showToast('Зупинено: ' + ACTS[cur.type].n + ' о ' + fmtTime(Math.max(t, cur.start)));
+    lateMin = 0;
+    renderActivity();
+    if (sheetOpen) renderSheet();
+  }
+
+  function renderActivity(){
+    document.getElementById('whoBtn').textContent = who ? WHO[who] : 'Хто ви?';
+    const cur = who ? openEntry(who) : null;
+    document.querySelectorAll('.abtn[data-act]').forEach(b=>b.classList.toggle('on', !!cur && b.dataset.act===cur.type));
+    const st = document.getElementById('actStatus');
+    if (cur){
+      st.innerHTML = ACTS[cur.type].e + ' ' + ACTS[cur.type].n +
+        ' <span class="small">· з ' + fmtTime(cur.start) + ' · ' + fmtDur(Date.now()-cur.start) + '</span>';
+    } else {
+      st.innerHTML = '<span class="small">Мій час: натисніть, чим зараз займаєтесь</span>';
+    }
+    document.querySelectorAll('.lateRow button').forEach(b=>b.classList.toggle('sel', parseInt(b.dataset.late,10)===lateMin));
+  }
+
+  document.querySelectorAll('.abtn[data-act]').forEach(b=>b.addEventListener('click', ()=>startAct(b.dataset.act)));
+  document.getElementById('stopBtn').addEventListener('click', stopAct);
+  document.querySelectorAll('.lateRow button').forEach(b=>b.addEventListener('click', ()=>{
+    lateMin = parseInt(b.dataset.late,10) || 0;
+    renderActivity();
+  }));
+  document.getElementById('whoBtn').addEventListener('click', askWho);
+
+  // ---------- Modal ----------
+  const modalWrap = document.getElementById('modalWrap');
+  function openModal(html){
+    document.getElementById('modal').innerHTML = html;
+    modalWrap.classList.add('show');
+  }
+  function closeModal(){ modalWrap.classList.remove('show'); }
+  modalWrap.addEventListener('click', e=>{ if (e.target === modalWrap && who) closeModal(); });
+
+  function askWho(){
+    openModal(
+      '<h3>Чий це телефон?</h3>' +
+      '<p>Кнопки часу (👶 З Теєю, 💼 Робота, ☕ Вільний…) записуватимуться на цю людину. Записи сну Теї від цього не залежать.</p>' +
+      '<div class="seg"><button class="whobig" data-w="dad">👨 Тато</button><button class="whobig" data-w="mom">👩 Мама</button></div>' +
+      (who ? '<div class="mbtns"><button id="whoCancel">Скасувати</button></div>' : '')
+    );
+    document.querySelectorAll('#modal .whobig').forEach(b=>b.addEventListener('click', ()=>{
+      who = b.dataset.w;
+      try { localStorage.setItem(WHO_KEY, who); } catch(e){}
+      closeModal();
+      renderActivity();
+      if (sheetOpen) renderSheet();
+    }));
+    const c = document.getElementById('whoCancel');
+    if (c) c.addEventListener('click', closeModal);
+  }
+
+  function toInput(ts){
+    const d = new Date(ts);
+    return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes());
+  }
+  function fromInput(str){
+    const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(str || '');
+    if (!m) return null;
+    return new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5]).getTime();
+  }
+
+  function editEntry(id){
+    const isNew = !id;
+    const now = Date.now();
+    const e = isNew ? {id: uid(), who: who || 'mom', type: 'child', start: now - 3600000, end: now}
+                    : entries.find(x=>x.id===id);
+    if (!e) return;
+    let selWho = e.who;
+    const opts = Object.keys(ACTS).map(k=>'<option value="'+k+'"'+(k===e.type?' selected':'')+'>'+ACTS[k].e+' '+ACTS[k].n+'</option>').join('');
+    const ongoing = !isNew && e.end==null;
+    openModal(
+      '<h3>' + (isNew ? 'Новий запис' : 'Змінити запис') + '</h3>' +
+      '<div class="fld"><label>Хто</label><div class="seg" id="mWho">' +
+        '<button data-w="dad">👨 Тато</button><button data-w="mom">👩 Мама</button></div></div>' +
+      '<div class="fld"><label>Що</label><select id="mType">' + opts + '</select></div>' +
+      '<div class="fld"><label>Початок</label><input type="datetime-local" id="mStart" value="' + toInput(e.start) + '"></div>' +
+      '<div class="fld"><label>Кінець' + (ongoing ? ' — зараз триває, можна залишити порожнім' : '') + '</label>' +
+        '<input type="datetime-local" id="mEnd" value="' + (e.end==null ? '' : toInput(e.end)) + '"></div>' +
+      '<div class="mbtns"><button id="mCancel">Скасувати</button><button class="primary" id="mSave">Зберегти</button></div>' +
+      (isNew ? '' : '<div class="mbtns"><button class="danger" id="mDel">🗑 Видалити запис</button></div>')
+    );
+    const segBtns = document.querySelectorAll('#mWho button');
+    const paint = ()=>segBtns.forEach(b=>b.classList.toggle('sel', b.dataset.w===selWho));
+    segBtns.forEach(b=>b.addEventListener('click', ()=>{ selWho = b.dataset.w; paint(); }));
+    paint();
+    document.getElementById('mCancel').addEventListener('click', closeModal);
+    document.getElementById('mSave').addEventListener('click', ()=>{
+      const st = fromInput(document.getElementById('mStart').value);
+      const enRaw = document.getElementById('mEnd').value;
+      const en = enRaw ? fromInput(enRaw) : null;
+      if (st == null){ showToast('Вкажіть початок'); return; }
+      if (en == null && !ongoing){ showToast('Вкажіть кінець'); return; }
+      if (en != null && en <= st){ showToast('Кінець має бути пізніше за початок'); return; }
+      if (en == null){
+        const other = entries.find(x=>x.who===selWho && x.end==null && x.id!==e.id);
+        if (other){ showToast('У ' + WHO[selWho] + ' вже є запис, що триває'); return; }
+      }
+      e.who = selWho;
+      e.type = document.getElementById('mType').value;
+      e.start = st;
+      e.end = en;
+      if (isNew) entries.push(e);
+      saveEntries();
+      closeModal();
+      showToast('Збережено');
+      renderActivity();
+      if (sheetOpen) renderSheet();
+    });
+    const del = document.getElementById('mDel');
+    if (del) del.addEventListener('click', ()=>{
+      if (!confirm('Видалити цей запис?')) return;
+      entries = entries.filter(x=>x.id!==e.id);
+      saveEntries();
+      closeModal();
+      showToast('Видалено');
+      renderActivity();
+      if (sheetOpen) renderSheet();
+    });
+  }
+
+  function editSleep(sleepId, wakeId){
+    const s = sleepId ? events.find(x=>x.id===sleepId) : null;
+    const w = wakeId ? events.find(x=>x.id===wakeId) : null;
+    if (!s && !w) return;
+    openModal(
+      '<h3>Змінити запис сну</h3>' +
+      (s ? '<div class="fld"><label>😴 Заснула</label><input type="datetime-local" id="sStart" value="' + toInput(s.ts) + '"></div>' : '') +
+      (w ? '<div class="fld"><label>☀️ Прокинулась</label><input type="datetime-local" id="sEnd" value="' + toInput(w.ts) + '"></div>' : '') +
+      '<div class="mbtns"><button id="sCancel">Скасувати</button><button class="primary" id="sSave">Зберегти</button></div>'
+    );
+    document.getElementById('sCancel').addEventListener('click', closeModal);
+    document.getElementById('sSave').addEventListener('click', ()=>{
+      const st = s ? fromInput(document.getElementById('sStart').value) : null;
+      const en = w ? fromInput(document.getElementById('sEnd').value) : null;
+      if ((s && st == null) || (w && en == null)){ showToast('Вкажіть час'); return; }
+      if (s && w && en <= st){ showToast('Пробудження має бути пізніше за сон'); return; }
+      if (s) s.ts = st;
+      if (w) w.ts = en;
+      events.sort((a,b)=>a.ts-b.ts);
+      saveEvents(events);
+      closeModal();
+      showToast('Збережено');
+      renderStatus();
+      if (sheetOpen) renderSheet();
+    });
+  }
+
+  // ---------- Week stats ----------
+  let weekOffset = 0;
+  function weekStartDate(off){
+    const d = new Date();
+    d.setHours(0,0,0,0);
+    const dow = (d.getDay() + 6) % 7; // Monday = 0
+    d.setDate(d.getDate() - dow + 7*off);
+    return d;
+  }
+
+  function renderWeek(body){
+    const ws = weekStartDate(weekOffset);
+    const we = new Date(ws); we.setDate(we.getDate() + 7);
+    const s = ws.getTime(), en = we.getTime(), now = Date.now();
+    let daysStarted = 7;
+    if (now < en){
+      const today = new Date(); today.setHours(0,0,0,0);
+      daysStarted = Math.round((today - ws) / 86400000) + 1;
+    }
+    const f = daysStarted / 7;
+
+    const sum = {dad:{}, mom:{}};
+    for (const k in sum) for (const a in ACTS) sum[k][a] = 0;
+    const weekEntries = [];
+    for (const e of entries){
+      if (!sum[e.who] || sum[e.who][e.type]==null) continue;
+      const b = e.end==null ? now : e.end;
+      const ov = Math.min(b, en) - Math.max(e.start, s);
+      if (ov > 0){ sum[e.who][e.type] += ov/3.6e6; weekEntries.push(e); }
+    }
+    const P = PLAN, c = calcPlan(P);
+    function fact(k){
+      const x = sum[k];
+      const nightStd = k==='mom' ? P.nightDay*daysStarted : 0;
+      return {
+        work: x.work, house: x.house, together: x.together, child: x.child,
+        nightStd, night: x.night, napHalf: x.nap/2,
+        busy: x.work + x.house + x.together + x.child + nightStd + x.night + x.nap/2,
+        free: x.free + x.nap/2
+      };
+    }
+    const F = {dad: fact('dad'), mom: fact('mom')};
+    const PL = {
+      dad: {work: P.dadWorkWeek, house: c.house, together: P.togetherWeek, child: c.dadSolo, nightStd: null, night: null, napHalf: null, busy: c.dadBusy, free: c.free},
+      mom: {work: null, house: c.house, together: P.togetherWeek, child: c.momSolo, nightStd: c.momNight, night: null, napHalf: c.momNap, busy: c.momBusy, free: c.free}
+    };
+    function cell(k, key){
+      const v = F[k][key], p = PL[k][key];
+      if (p == null && !v) return '—';
+      return '<b>' + h(v) + '</b>' + (p == null ? '' : ' <span class="pl">/ ' + h(p*f) + '</span>');
+    }
+    const row = (label, key, cls) => '<tr' + (cls ? ' class="'+cls+'"' : '') + '><td>' + label + '</td><td class="num">' + cell('dad', key) + '</td><td class="num">' + cell('mom', key) + '</td></tr>';
+
+    const lastDay = new Date(we); lastDay.setDate(lastDay.getDate() - 1);
+    const dm = d => pad2(d.getDate()) + '.' + pad2(d.getMonth()+1);
+    const sub = weekOffset === 0 ? ('день ' + daysStarted + ' з 7 · план — за ' + daysStarted + ' дн.') : 'план — за весь тиждень';
+
+    const hasDad = weekEntries.some(e=>e.who==='dad'), hasMom = weekEntries.some(e=>e.who==='mom');
+    let note = '';
+    if (!(hasDad && hasMom)){
+      note = '<p>Тут видно записи цього телефону. Щоб бачити і тата, і маму разом, надішліть файл з другого телефону (вкладка «Дані» → «Надіслати файл») і імпортуйте його тут.</p>';
+    }
+
+    const list = [...weekEntries].sort((a,b)=>b.start-a.start);
+    let items = '';
+    for (const e of list){
+      const day = new Date(e.start).toLocaleDateString('uk-UA', {weekday:'short', day:'2-digit', month:'2-digit'});
+      const endTxt = e.end==null ? 'триває' : fmtTime(e.end);
+      const dur = fmtDur((e.end==null ? now : e.end) - e.start);
+      items += '<div class="entry" data-id="' + e.id + '">' +
+        '<div class="e-main"><div class="e-t">' + ACTS[e.type].e + ' ' + ACTS[e.type].n + ' · ' + WHO[e.who] + '</div>' +
+        '<div class="e-s">' + day + ' · ' + fmtTime(e.start) + '–' + endTxt + '</div></div>' +
+        '<div class="e-d">' + dur + '</div><div class="e-ed">✎</div></div>';
+    }
+    if (!items) items = '<p>Записів за цей тиждень ще немає.</p>';
+
+    body.innerHTML =
+      '<div class="data-card">' +
+        '<div class="weeknav"><button id="wPrev">‹</button>' +
+          '<div class="wk"><b>' + dm(ws) + ' – ' + dm(lastDay) + '</b><span>' + sub + '</span></div>' +
+          '<button id="wNext"' + (weekOffset >= 0 ? ' disabled' : '') + '>›</button></div>' +
+      '</div>' +
+      '<div class="data-card"><h3>⚖️ Факт / план, години</h3>' + note +
+        '<table class="plan-table"><thead><tr><th></th><th class="num">Тато</th><th class="num">Мама</th></tr></thead><tbody>' +
+        row('💼 Робота', 'work') +
+        row('🧹 Домашні', 'house') +
+        row('👨‍👩‍👧 Утрьох', 'together') +
+        row('👶 З Теєю', 'child') +
+        row('🌙 Ніч (стандарт)', 'nightStd') +
+        row('🌙 Ніч (записано)', 'night') +
+        row('🛏 Лежу поряд (½)', 'napHalf') +
+        row('Разом зайнятий', 'busy', 'total') +
+        row('☕ Вільний час', 'free') +
+        '</tbody></table>' +
+      '</div>' +
+      '<div class="data-card"><h3>📝 Записи за тиждень</h3>' +
+        '<p>Натисніть на запис, щоб змінити час, тип або видалити.</p>' +
+        items +
+        '<button class="actbtn secondary addbtn" id="addEntry">＋ Додати запис вручну</button>' +
+      '</div>';
+
+    document.getElementById('wPrev').addEventListener('click', ()=>{ weekOffset--; renderWeek(body); });
+    document.getElementById('wNext').addEventListener('click', ()=>{ if (weekOffset < 0){ weekOffset++; renderWeek(body); } });
+    body.querySelectorAll('.entry').forEach(el=>el.addEventListener('click', ()=>editEntry(el.dataset.id)));
+    document.getElementById('addEntry').addEventListener('click', ()=>editEntry(null));
   }
 
   // ---------- Charts (pure canvas, no deps) ----------
@@ -857,7 +1309,9 @@
   // ---------- Init ----------
   renderStatus();
   clearInterval(statusInterval);
-  statusInterval = setInterval(renderStatus, 30000);
+  statusInterval = setInterval(()=>{ renderStatus(); renderActivity(); }, 30000);
+  renderActivity();
+  if (!who) askWho();
 })();
 </script>
 </body>
