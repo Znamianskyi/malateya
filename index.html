@@ -453,14 +453,14 @@
   const PLAN = {
     childAwakeDay: 11,     // h/day Teya is awake (MalaTeya data, 20.11–20.12.2026)
     napDay: 2.4,           // h/day of daytime sleep; mom lies next to her the whole time
-    nightDay: 1,           // h/night mom gets up to Teya
+    nightDay: 1.5,         // h/night mom gets up to Teya
     helperChildWeek: 2,    // h/week the helper spends with Teya (4 visits × 0.5 h)
     togetherWeek: 6.5,     // h/week all three together (shops 2 × 1.5 h + trips ≈ 3.5 h)
     dadWorkWeek: 44,       // Mon–Fri 8 h + Sun 4 h, Sat off
     houseDay: 1,           // h/day housework, each
     freeDay: 3,            // h/day free time, each
     dadWeekdayEvening: 2.5,// h dad takes Teya on Mon–Fri evenings
-    dadSaturday: 4         // h dad takes Teya on Saturday (Sunday = the rest)
+    dadSaturday: 5         // h dad takes Teya on Saturday (Sunday = the rest)
   };
 
   function calcPlan(p){
@@ -523,7 +523,7 @@
           '<li><b>≈14:00–16:30</b> денний сон — мама поряд <span class="t">(половина — з Теєю, половина — вільний час)</span></li>' +
           '<li><b>16:30–20:30</b> — з мамою</li>' +
           '<li><b>20:30–23:00</b> — з татом. Мама: 1 год домашніх справ + 1,5 год вільного часу</li>' +
-          '<li><b>Ніч</b> — мама встає до Теї <span class="t">(≈1 год)</span></li>' +
+          '<li><b>Ніч</b> — мама встає до Теї <span class="t">(≈' + h(p.nightDay) + ' год)</span></li>' +
           '<li>У дні помічниці (4 рази на тиждень по 2 год) вона готує/прибирає і ≈0,5 год грається з Теєю</li>' +
         '</ul>' +
       '</div>' +
