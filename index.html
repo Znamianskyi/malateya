@@ -567,25 +567,56 @@
     nightDay: 1.5,         // h/night mom gets up to Teya
     helperChildWeek: 2,    // h/week the helper spends with Teya (4 visits × 0.5 h)
     togetherWeek: 6.5,     // h/week all three together (shops 2 × 1.5 h + trips ≈ 3.5 h)
-    dadWorkWeek: 44,       // Mon–Fri 8 h + Sun 4 h, Sat off
     houseDay: 1,           // h/day housework, each
-    freeDay: 3,            // h/day free time, each
-    dadWeekdayEvening: 2.5,// h dad takes Teya on Mon–Fri evenings
-    dadSaturday: 5         // h dad takes Teya on Saturday (Sunday = the rest)
+    freeDay: 3,            // h/day free time, each (in the plan with dad's job)
+    dadWeekdayEvening: 2.5,// with job: h dad takes Teya on Mon–Fri evenings
+    dadSaturday: 5         // with job: h dad takes Teya on Saturday (Sunday = the rest)
   };
+  // Dad's paid work by period, hours Mon..Sun. The latest period that has started applies.
+  const WORK_PERIODS = [
+    {from: '2000-01-01', key: 'work',   title: '💼 З роботою',    when: 'до 23.12', desc: 'Пн–Пт по 8 год, Нд 4, Сб вихідний', hours: [8,8,8,8,8,0,4]},
+    {from: '2026-12-24', key: 'nowork', title: '🏠 Без роботи',   when: 'з 24.12',  desc: 'роботи немає',                      hours: [0,0,0,0,0,0,0]}
+  ];
+  function dateKey(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+  function periodOn(d){
+    const k = dateKey(d);
+    let cur = WORK_PERIODS[0];
+    for (const p of WORK_PERIODS) if (p.from <= k) cur = p;
+    return cur;
+  }
+  function dowMon(d){ return (d.getDay() + 6) % 7; }
 
-  function calcPlan(p){
-    const childTotal = 7*p.childAwakeDay + 7*p.nightDay + 7*p.napDay/2 - p.helperChildWeek;
-    const dadSolo = (childTotal - p.togetherWeek - p.dadWorkWeek) / 2;
-    const momNap = 7*p.napDay/2;
-    const momNight = 7*p.nightDay;
-    const momSolo = 7*p.childAwakeDay - p.togetherWeek - dadSolo - p.helperChildWeek;
-    const house = 7*p.houseDay, free = 7*p.freeDay;
-    const dadBusy = p.dadWorkWeek + house + p.togetherWeek + dadSolo;
-    const momBusy = house + p.togetherWeek + momSolo + momNight + momNap;
-    const dadSunday = dadSolo - 5*p.dadWeekdayEvening - p.dadSaturday;
-    return {childTotal, dadSolo, momSolo, momNap, momNight, house, free, dadBusy, momBusy, dadSunday,
-      dadRest: 168 - dadBusy - free, momRest: 168 - momBusy - free};
+  // One day of the plan, given dad's work hours that day. Busy time comes out equal for both.
+  function calcDay(p, work){
+    const helper = p.helperChildWeek/7, together = p.togetherWeek/7;
+    const childTotal = p.childAwakeDay + p.nightDay + p.napDay/2 - helper;
+    const dadSolo = (childTotal - together - work) / 2;
+    const momSolo = p.childAwakeDay - together - dadSolo - helper;
+    const momNap = p.napDay/2, momNight = p.nightDay, house = p.houseDay;
+    const dadBusy = work + house + together + dadSolo;
+    const momBusy = house + together + momSolo + momNight + momNap;
+    return {work, house, together, childTotal, dadSolo, momSolo, momNap, momNight, dadBusy, momBusy};
+  }
+  // Sleep & the rest stay at the level of the original plan (with dad's job and 3 h free a day),
+  // so every hour freed from dad's job turns into free time — equally for both.
+  function restDay(){
+    let busy = 0;
+    WORK_PERIODS[0].hours.forEach(w=>{ busy += calcDay(PLAN, w).dadBusy; });
+    return 24 - busy/7 - PLAN.freeDay;
+  }
+  const PLAN_KEYS = ['work','house','together','childTotal','dadSolo','momSolo','momNap','momNight','dadBusy','momBusy'];
+  function addDay(acc, p, work){
+    const c = calcDay(p, work);
+    for (const k of PLAN_KEYS) acc[k] = (acc[k] || 0) + c[k];
+    acc.free = (acc.free || 0) + (24 - c.dadBusy - restDay());
+    acc.days = (acc.days || 0) + 1;
+    return acc;
+  }
+  function calcWeek(p, hours){
+    const acc = {};
+    hours.forEach(w=>addDay(acc, p, w));
+    acc.rest = 7 * restDay();
+    return acc;
   }
 
   function h(x){
@@ -593,52 +624,99 @@
     return String(r).replace('.', ',');
   }
 
+  let planSel = null;
   function renderPlan(body){
-    const p = PLAN, c = calcPlan(p);
+    const p = PLAN;
+    const nowPeriod = periodOn(new Date());
+    if (!planSel) planSel = WORK_PERIODS[WORK_PERIODS.length-1].key;
+    const per = WORK_PERIODS.find(x=>x.key===planSel) || WORK_PERIODS[0];
+    const c = calcWeek(p, per.hours);
+    const base = calcWeek(p, WORK_PERIODS[0].hours);
+    const noWork = c.work === 0;
     const row = (label, dad, mom, cls) =>
       '<tr' + (cls ? ' class="'+cls+'"' : '') + '><td>' + label + '</td><td class="num">' + dad + '</td><td class="num">' + mom + '</td></tr>';
-    body.innerHTML =
-      '<div class="data-card"><h3>📋 Приблизний план на тиждень</h3>' +
-        '<p class="plan-big">Кожен зайнятий <b>≈' + h(c.dadBusy) + ' год</b> на тиждень (≈' + h(c.dadBusy/7) + ' на день) ' +
-        'і має <b>' + h(c.free) + ' год</b> вільного часу.</p>' +
-        '<p>Це орієнтир. Коли почнемо записувати час, тут можна буде порівняти план з тим, як вийшло насправді.</p>' +
-      '</div>' +
 
+    const seg = '<div class="seg" id="planSeg">' + WORK_PERIODS.map(x=>
+      '<button data-k="' + x.key + '" class="' + (x.key===per.key ? 'sel' : '') + '">' + x.title + '<br><span style="font-size:11px;font-weight:600;opacity:.8">' + x.when + '</span></button>'
+    ).join('') + '</div>';
+
+    let dadCard, dayCard, changeCard = '';
+    if (noWork){
+      const perDay = c.dadSolo/7;
+      dadCard =
+        '<div class="data-card"><h3>👨 Тато з Теєю наодинці: ≈' + h(c.dadSolo) + ' год</h3>' +
+          '<ul class="plan-list">' +
+            '<li><b>Щодня</b> ≈' + h(perDay) + ' год</li>' +
+            '<li><b>≈09:30–14:00</b> — ранок до денного сну <span class="t">(≈4,5 год)</span></li>' +
+            '<li><b>≈21:15–23:00</b> — вечеря, купання, вкладання <span class="t">(≈1,75 год)</span></li>' +
+            '<li>Магазини й поїздки — утрьох, рахуються обом</li>' +
+          '</ul>' +
+        '</div>';
+      dayCard =
+        '<div class="data-card"><h3>🗓 Типовий день</h3>' +
+          '<ul class="plan-list">' +
+            '<li><b>≈09:30–14:00</b> — з татом. Мама: вільний час і домашні справи</li>' +
+            '<li><b>≈14:00–16:30</b> денний сон — мама поряд <span class="t">(половина — з Теєю, половина — вільний час)</span>. Тато: вільний час</li>' +
+            '<li><b>16:30–21:15</b> — з мамою <span class="t">(сюди ж магазини утрьох і помічниця)</span>. Тато: вільний час і домашні справи</li>' +
+            '<li><b>21:15–23:00</b> — з татом. Мама: вільний час</li>' +
+            '<li><b>Ніч</b> — мама встає до Теї <span class="t">(≈' + h(p.nightDay) + ' год)</span></li>' +
+          '</ul>' +
+        '</div>';
+      changeCard =
+        '<div class="data-card"><h3>🔄 Що змінюється ' + per.when + '</h3>' +
+          '<ul class="plan-list">' +
+            '<li>Звільняється <b>' + h(base.work - c.work) + ' год</b> роботи тата на тиждень</li>' +
+            '<li>Тато бере Тею на <b>' + h(c.dadSolo - base.dadSolo) + ' год</b> більше <span class="t">(' + h(base.dadSolo) + ' → ' + h(c.dadSolo) + ')</span>, мама — на стільки ж менше <span class="t">(' + h(base.momSolo) + ' → ' + h(c.momSolo) + ')</span></li>' +
+            '<li>У <b>кожного</b> +' + h(c.free - base.free) + ' год вільного часу на тиждень <span class="t">(≈+' + h((c.free - base.free)/7) + ' год на день)</span></li>' +
+            '<li>Сон, домашні справи, ніч і час утрьох — без змін</li>' +
+          '</ul>' +
+        '</div>';
+    } else {
+      const dadSunday = c.dadSolo - 5*p.dadWeekdayEvening - p.dadSaturday;
+      dadCard =
+        '<div class="data-card"><h3>👨 Тато з Теєю наодинці: ≈' + h(c.dadSolo) + ' год</h3>' +
+          '<ul class="plan-list">' +
+            '<li><b>Пн–Пт</b> по ' + h(p.dadWeekdayEvening) + ' год увечері <span class="t">(≈20:30–23:00: вечеря, купання, вкладання)</span></li>' +
+            '<li><b>Субота</b> — ' + h(p.dadSaturday) + ' год <span class="t">(наприклад, ранок до денного сну)</span></li>' +
+            '<li><b>Неділя</b> — ' + h(dadSunday) + ' год <span class="t">(після роботи)</span></li>' +
+            '<li>Магазини й поїздки — утрьох, рахуються обом</li>' +
+          '</ul>' +
+        '</div>';
+      dayCard =
+        '<div class="data-card"><h3>🗓 Типовий будній день</h3>' +
+          '<ul class="plan-list">' +
+            '<li><b>≈09:30</b> Тея прокидається — з мамою <span class="t">(тато працює)</span></li>' +
+            '<li><b>≈14:00–16:30</b> денний сон — мама поряд <span class="t">(половина — з Теєю, половина — вільний час)</span></li>' +
+            '<li><b>16:30–20:30</b> — з мамою</li>' +
+            '<li><b>20:30–23:00</b> — з татом. Мама: 1 год домашніх справ + 1,5 год вільного часу</li>' +
+            '<li><b>Ніч</b> — мама встає до Теї <span class="t">(≈' + h(p.nightDay) + ' год)</span></li>' +
+            '<li>У дні помічниці (4 рази на тиждень по 2 год) вона готує/прибирає і ≈0,5 год грається з Теєю</li>' +
+          '</ul>' +
+        '</div>';
+    }
+
+    body.innerHTML =
+      '<div class="data-card"><h3>📋 Приблизний план на тиждень</h3>' + seg +
+        '<p class="plan-big" style="margin-top:12px">Кожен зайнятий <b>≈' + h(c.dadBusy) + ' год</b> на тиждень (≈' + h(c.dadBusy/7) + ' на день) ' +
+        'і має <b>' + h(c.free) + ' год</b> вільного часу (≈' + h(c.free/7) + ' на день).</p>' +
+        '<p>Зараз діє: <b>' + nowPeriod.title + '</b> (' + nowPeriod.when + '). У «Тижні» план рахується по днях — для кожного дня за тим режимом, що діє того дня.</p>' +
+      '</div>' +
+      changeCard +
       '<div class="data-card"><h3>⚖️ Тиждень, години</h3>' +
         '<table class="plan-table"><thead><tr><th></th><th class="num">Тато</th><th class="num">Мама</th></tr></thead><tbody>' +
-        row('💼 Робота', h(p.dadWorkWeek), '—') +
+        row('💼 Робота', c.work ? h(c.work) : '—', '—') +
         row('🧹 Домашні справи', h(c.house), h(c.house)) +
-        row('👨‍👩‍👧 Утрьох', h(p.togetherWeek), h(p.togetherWeek)) +
+        row('👨‍👩‍👧 Утрьох', h(c.together), h(c.together)) +
         row('👶 З Теєю наодинці', h(c.dadSolo), h(c.momSolo)) +
         row('🌙 Нічні пробудження', '—', h(c.momNight)) +
         row('🛏 Денний сон поряд (½)', '—', h(c.momNap)) +
         row('Разом зайнятий', h(c.dadBusy), h(c.momBusy), 'total') +
         row('☕ Вільний час', h(c.free), h(c.free)) +
         row('у т.ч. денний сон поряд (½)', '', h(c.momNap), 'sub') +
-        row('😴 Сон і решта', h(c.dadRest), h(c.momRest)) +
+        row('😴 Сон і решта', h(c.rest), h(c.rest)) +
         '</tbody></table>' +
       '</div>' +
-
-      '<div class="data-card"><h3>👨 Тато з Теєю наодинці: ≈' + h(c.dadSolo) + ' год</h3>' +
-        '<ul class="plan-list">' +
-          '<li><b>Пн–Пт</b> по ' + h(p.dadWeekdayEvening) + ' год увечері <span class="t">(≈20:30–23:00: вечеря, купання, вкладання)</span></li>' +
-          '<li><b>Субота</b> — ' + h(p.dadSaturday) + ' год <span class="t">(наприклад, ранок до денного сну)</span></li>' +
-          '<li><b>Неділя</b> — ' + h(c.dadSunday) + ' год <span class="t">(після роботи)</span></li>' +
-          '<li>Магазини й поїздки — утрьох, рахуються обом</li>' +
-        '</ul>' +
-      '</div>' +
-
-      '<div class="data-card"><h3>🗓 Типовий будній день</h3>' +
-        '<ul class="plan-list">' +
-          '<li><b>≈09:30</b> Тея прокидається — з мамою <span class="t">(тато працює)</span></li>' +
-          '<li><b>≈14:00–16:30</b> денний сон — мама поряд <span class="t">(половина — з Теєю, половина — вільний час)</span></li>' +
-          '<li><b>16:30–20:30</b> — з мамою</li>' +
-          '<li><b>20:30–23:00</b> — з татом. Мама: 1 год домашніх справ + 1,5 год вільного часу</li>' +
-          '<li><b>Ніч</b> — мама встає до Теї <span class="t">(≈' + h(p.nightDay) + ' год)</span></li>' +
-          '<li>У дні помічниці (4 рази на тиждень по 2 год) вона готує/прибирає і ≈0,5 год грається з Теєю</li>' +
-        '</ul>' +
-      '</div>' +
-
+      dadCard + dayCard +
       '<div class="data-card"><h3>🧮 З чого це пораховано</h3>' +
         '<ul class="plan-list">' +
           '<li>Тея не спить ≈' + h(p.childAwakeDay) + ' год на день, денний сон ≈' + h(p.napDay) + ' год <span class="t">(записи MalaTeya, 20.11–20.12)</span></li>' +
@@ -646,12 +724,18 @@
           '<li>Денний сон поряд: половина — час з Теєю, половина — вільний</li>' +
           '<li>Помічниця з Теєю ≈' + h(p.helperChildWeek) + ' год на тиждень</li>' +
           '<li>Утрьох ≈' + h(p.togetherWeek) + ' год <span class="t">(магазини 2 × 1,5 год + поїздки ≈3,5 год)</span> — рахується обом</li>' +
-          '<li>Робота тата ' + h(p.dadWorkWeek) + ' год <span class="t">(Пн–Пт по 8, Нд 4, Сб вихідний)</span></li>' +
-          '<li>Домашні справи по ' + h(p.houseDay) + ' год і вільний час по ' + h(p.freeDay) + ' год на день кожному</li>' +
+          WORK_PERIODS.map(x=>'<li>Робота тата ' + x.when + ': ' + x.desc + ' <span class="t">(' + h(calcWeek(p, x.hours).work) + ' год на тиждень)</span></li>').join('') +
+          '<li>Домашні справи по ' + h(p.houseDay) + ' год на день кожному</li>' +
+          '<li>Вільний час — по ' + h(p.freeDay) + ' год на день кожному; усе, що звільняється від роботи тата, ділиться навпіл і теж іде у вільний час. Сон лишається той самий</li>' +
         '</ul>' +
         '<div class="plan-formula">Усього з Теєю за тиждень: <b>' + h(c.childTotal) + ' год</b>.<br>' +
           'Тато з Теєю наодинці = (усе з Теєю − утрьох − робота тата) ÷ 2</div>' +
       '</div>';
+
+    document.querySelectorAll('#planSeg button').forEach(b=>b.addEventListener('click', ()=>{
+      planSel = b.dataset.k;
+      renderPlan(body);
+    }));
   }
 
   // ---------- Export / Import ----------
@@ -1065,7 +1149,6 @@
       const today = new Date(); today.setHours(0,0,0,0);
       daysStarted = Math.round((today - ws) / 86400000) + 1;
     }
-    const f = daysStarted / 7;
 
     const sum = {dad:{}, mom:{}};
     for (const k in sum) for (const a in ACTS) sum[k][a] = 0;
@@ -1076,7 +1159,12 @@
       const ov = Math.min(b, en) - Math.max(e.start, s);
       if (ov > 0){ sum[e.who][e.type] += ov/3.6e6; weekEntries.push(e); }
     }
-    const P = PLAN, c = calcPlan(P);
+    const P = PLAN;
+    const acc = {};
+    for (let i = 0; i < daysStarted; i++){
+      const d = new Date(ws); d.setDate(d.getDate() + i);
+      addDay(acc, P, periodOn(d).hours[dowMon(d)]);
+    }
     function fact(k){
       const x = sum[k];
       const nightStd = k==='mom' ? P.nightDay*daysStarted : 0;
@@ -1089,13 +1177,13 @@
     }
     const F = {dad: fact('dad'), mom: fact('mom')};
     const PL = {
-      dad: {work: P.dadWorkWeek, house: c.house, together: P.togetherWeek, child: c.dadSolo, nightStd: null, night: null, napHalf: null, busy: c.dadBusy, free: c.free},
-      mom: {work: null, house: c.house, together: P.togetherWeek, child: c.momSolo, nightStd: c.momNight, night: null, napHalf: c.momNap, busy: c.momBusy, free: c.free}
+      dad: {work: acc.work, house: acc.house, together: acc.together, child: acc.dadSolo, nightStd: null, night: null, napHalf: null, busy: acc.dadBusy, free: acc.free},
+      mom: {work: null, house: acc.house, together: acc.together, child: acc.momSolo, nightStd: acc.momNight, night: null, napHalf: acc.momNap, busy: acc.momBusy, free: acc.free}
     };
     function cell(k, key){
       const v = F[k][key], p = PL[k][key];
-      if (p == null && !v) return '—';
-      return '<b>' + h(v) + '</b>' + (p == null ? '' : ' <span class="pl">/ ' + h(p*f) + '</span>');
+      if (!p && !v) return '—';
+      return '<b>' + h(v) + '</b>' + (p == null ? '' : ' <span class="pl">/ ' + h(p) + '</span>');
     }
     const row = (label, key, cls) => '<tr' + (cls ? ' class="'+cls+'"' : '') + '><td>' + label + '</td><td class="num">' + cell('dad', key) + '</td><td class="num">' + cell('mom', key) + '</td></tr>';
 
