@@ -353,8 +353,8 @@
         <button class="abtn" data-act="house">🧹<span>Домашні</span></button>
         <button class="abtn" data-act="work">💼<span>Робота</span></button>
         <button class="abtn" data-act="free">☕<span>Вільний</span></button>
-        <button class="abtn" data-act="nap" id="napBtn">🛏<span>Лежу поряд</span></button>
-        <button class="abtn" data-act="night">🌙<span>Ніч з Теєю</span></button>
+        <button class="abtn" data-act="nap">🛏<span>Лежу поряд</span></button>
+        <button class="abtn" data-act="night" id="nightBtn">🌙<span>Ніч з Теєю</span></button>
         <button class="abtn stop" id="stopBtn">⏹<span>Стоп</span></button>
       </div>
       <div class="lateRow">
@@ -989,12 +989,12 @@
 
   function renderActivity(){
     document.getElementById('whoBtn').textContent = who ? WHO[who] : 'Хто ви?';
-    // Dad has no "lying next to Teya" credit: for him this button is just his own sleep.
-    const nb = document.getElementById('napBtn');
-    const napAct = who === 'dad' ? 'sleep' : 'nap';
-    if (nb.dataset.act !== napAct){
-      nb.dataset.act = napAct;
-      nb.innerHTML = ACTS[napAct].e + '<span>' + ACTS[napAct].n + '</span>';
+    // Night sleep next to Teya is mom's standard 1.5 h; for dad this button is just his own sleep.
+    const nb = document.getElementById('nightBtn');
+    const nightAct = who === 'dad' ? 'sleep' : 'night';
+    if (nb.dataset.act !== nightAct){
+      nb.dataset.act = nightAct;
+      nb.innerHTML = ACTS[nightAct].e + '<span>' + ACTS[nightAct].n + '</span>';
     }
     const cur = who ? openEntry(who) : null;
     document.querySelectorAll('.abtn[data-act]').forEach(b=>b.classList.toggle('on', !!cur && b.dataset.act===cur.type));
@@ -1177,9 +1177,8 @@
     function fact(k){
       const x = sum[k];
       const nightStd = k==='mom' ? P.nightDay*daysStarted : 0;
-      // Dad gets no half credit for lying next to Teya: for him that time is plain sleep.
-      const napHalf = k==='dad' ? 0 : x.nap/2;
-      const sleep = x.sleep + (k==='dad' ? x.nap : 0);
+      const napHalf = x.nap/2;
+      const sleep = x.sleep;  // plain sleep: neither busy nor free
       return {
         work: x.work, house: x.house, together: x.together, child: x.child,
         nightStd, night: x.night, napHalf, sleep,
