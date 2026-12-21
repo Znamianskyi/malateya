@@ -204,10 +204,6 @@
   .entry .e-d { font-weight: 700; color: #ffd28a; font-size: 13px; white-space: nowrap; }
   .entry .e-ed { color: var(--muted); font-size: 16px; }
   .addbtn { margin-top: 10px; }
-  .dayhead { display: flex; justify-content: space-between; margin: 0 0 6px; font-size: 15px; font-weight: 700; }
-  .dayhead span { color: var(--muted); font-size: 12px; font-weight: 500; }
-  .whofilter { margin-bottom: 12px; }
-  .whofilter button { padding: 9px 0; font-size: 13px; }
 
   #undoWrap { text-align: center; padding-bottom: 4px; }
   #undoBtn {
@@ -255,7 +251,7 @@
   }
 
   .tabs {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 18px 14px;
+    display: flex; gap: 6px; padding: 4px 18px 14px;
   }
   .tab {
     flex: 1; text-align: center; padding: 9px 0; border-radius: 12px; min-width: 0;
@@ -385,10 +381,9 @@
   <div class="tabs">
     <button class="tab active" data-tab="table">Сон Теї</button>
     <button class="tab" data-tab="chart">Графіки</button>
-    <button class="tab" data-tab="data">Дані</button>
-    <button class="tab" data-tab="entries">Записи</button>
     <button class="tab" data-tab="week">Тиждень</button>
     <button class="tab" data-tab="plan">План</button>
+    <button class="tab" data-tab="data">Дані</button>
   </div>
   <div class="sheet-body" id="sheetBody"></div>
 </div>
@@ -569,7 +564,6 @@
     else if (currentTab === 'data') renderData(body);
     else if (currentTab === 'plan') renderPlan(body);
     else if (currentTab === 'week') renderWeek(body);
-    else if (currentTab === 'entries') renderEntries(body);
     else renderCharts(body);
   }
 
@@ -1248,48 +1242,6 @@
       renderStatus();
       if (sheetOpen) renderSheet();
     });
-  }
-
-  // ---------- All time records, by day ----------
-  let recWho = 'all', recDays = 14;
-  function renderEntries(body){
-    const both = entries.some(e=>e.who==='dad') && entries.some(e=>e.who==='mom');
-    if (!both) recWho = 'all';
-    const now = Date.now();
-    const days = {};
-    for (const e of entries){
-      if (recWho !== 'all' && e.who !== recWho) continue;
-      const k = dateKey(new Date(e.start));
-      (days[k] = days[k] || []).push(e);
-    }
-    const keys = Object.keys(days).sort().reverse();
-    let html = '<div class="data-card"><h3>📝 Усі записи часу</h3>' +
-      '<p>Натисніть на запис, щоб змінити або видалити. Сон Теї — у вкладці «Сон Теї».</p>' +
-      (both ? '<div class="seg whofilter">' + [['all','Усі'],['dad',WHO.dad],['mom',WHO.mom]].map(x=>
-        '<button data-f="' + x[0] + '"' + (x[0]===recWho ? ' class="sel"' : '') + '>' + x[1] + '</button>').join('') + '</div>' : '') +
-      '<button class="actbtn secondary" id="recAdd">＋ Додати запис вручну</button></div>';
-    if (!keys.length) html += '<div class="empty">Записів часу ще немає.</div>';
-    for (const k of keys.slice(0, recDays)){
-      const list = days[k].sort((a,b)=>a.start-b.start);
-      const name = new Date(list[0].start).toLocaleDateString('uk-UA', {weekday:'long'});
-      html += '<div class="data-card"><div class="dayhead">' + name.charAt(0).toUpperCase() + name.slice(1) + ', ' + fmtDate(list[0].start) +
-        (isSameDay(list[0].start, now) ? '<span>сьогодні</span>' : '') + '</div>';
-      for (const e of list){
-        const end = e.end==null ? 'триває' : fmtTime(e.end) + (isSameDay(e.start, e.end) ? '' : ' (' + fmtDate(e.end) + ')');
-        html += '<div class="entry" data-id="' + e.id + '"><div class="e-main">' +
-          '<div class="e-t">' + fmtTime(e.start) + '–' + end + '</div>' +
-          '<div class="e-s">' + actName(e) + ' · ' + WHO[e.who] + '</div></div>' +
-          '<div class="e-d">' + fmtDur((e.end==null ? now : e.end) - e.start) + '</div><div class="e-ed">✎</div></div>';
-      }
-      html += '</div>';
-    }
-    if (keys.length > recDays) html += '<button class="actbtn secondary" id="recMore">Показати давніші</button>';
-    body.innerHTML = html;
-    body.querySelectorAll('.entry').forEach(el=>el.addEventListener('click', ()=>editEntry(el.dataset.id)));
-    body.querySelectorAll('.whofilter button').forEach(b=>b.addEventListener('click', ()=>{ recWho = b.dataset.f; renderEntries(body); }));
-    document.getElementById('recAdd').addEventListener('click', ()=>editEntry(null));
-    const more = document.getElementById('recMore');
-    if (more) more.addEventListener('click', ()=>{ recDays += 14; renderEntries(body); });
   }
 
   // ---------- Week stats ----------
