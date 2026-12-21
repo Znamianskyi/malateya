@@ -353,7 +353,7 @@
         <button class="abtn" data-act="house">🧹<span>Домашні</span></button>
         <button class="abtn" data-act="work">💼<span>Робота</span></button>
         <button class="abtn" data-act="free">☕<span>Вільний</span></button>
-        <button class="abtn" data-act="nap">🛏<span>Лежу поряд</span></button>
+        <button class="abtn" data-act="nap" id="napBtn">🛏<span>Лежу поряд</span></button>
         <button class="abtn" data-act="night">🌙<span>Ніч з Теєю</span></button>
         <button class="abtn stop" id="stopBtn">⏹<span>Стоп</span></button>
       </div>
@@ -574,8 +574,9 @@
   };
   // Dad's paid work by period, hours Mon..Sun. The latest period that has started applies.
   const WORK_PERIODS = [
-    {from: '2000-01-01', key: 'work',   title: '💼 З роботою',    when: 'до 23.12', desc: 'Пн–Пт по 8 год, Нд 4, Сб вихідний', hours: [8,8,8,8,8,0,4]},
-    {from: '2026-12-24', key: 'nowork', title: '🏠 Без роботи',   when: 'з 24.12',  desc: 'роботи немає',                      hours: [0,0,0,0,0,0,0]}
+    {from: '2000-01-01', key: 'work',   title: '💼 З роботою',    when: 'до 20.12',  desc: 'Пн–Пт по 8 год, Нд 4, Сб вихідний', hours: [8,8,8,8,8,0,4]},
+    {from: '2026-12-21', key: 'short',  title: '⏳ Скорочено',    when: '21–23.12',  desc: 'Пн–Ср по 4 год', hours: [4,4,4,0,0,0,0], hidden: true},
+    {from: '2026-12-24', key: 'nowork', title: '🏠 Без роботи',   when: 'з 24.12',   desc: 'роботи немає',                      hours: [0,0,0,0,0,0,0]}
   ];
   function dateKey(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
   function periodOn(d){
@@ -636,7 +637,7 @@
     const row = (label, dad, mom, cls) =>
       '<tr' + (cls ? ' class="'+cls+'"' : '') + '><td>' + label + '</td><td class="num">' + dad + '</td><td class="num">' + mom + '</td></tr>';
 
-    const seg = '<div class="seg" id="planSeg">' + WORK_PERIODS.map(x=>
+    const seg = '<div class="seg" id="planSeg">' + WORK_PERIODS.filter(x=>!x.hidden).map(x=>
       '<button data-k="' + x.key + '" class="' + (x.key===per.key ? 'sel' : '') + '">' + x.title + '<br><span style="font-size:11px;font-weight:600;opacity:.8">' + x.when + '</span></button>'
     ).join('') + '</div>';
 
@@ -724,7 +725,7 @@
           '<li>Денний сон поряд: половина — час з Теєю, половина — вільний</li>' +
           '<li>Помічниця з Теєю ≈' + h(p.helperChildWeek) + ' год на тиждень</li>' +
           '<li>Утрьох ≈' + h(p.togetherWeek) + ' год <span class="t">(магазини 2 × 1,5 год + поїздки ≈3,5 год)</span> — рахується обом</li>' +
-          WORK_PERIODS.map(x=>'<li>Робота тата ' + x.when + ': ' + x.desc + ' <span class="t">(' + h(calcWeek(p, x.hours).work) + ' год на тиждень)</span></li>').join('') +
+          WORK_PERIODS.map(x=>'<li>Робота тата ' + x.when + ': ' + x.desc + ' <span class="t">(' + h(calcWeek(p, x.hours).work) + ' год' + (x.hidden ? '' : ' на тиждень') + ')</span></li>').join('') +
           '<li>Домашні справи по ' + h(p.houseDay) + ' год на день кожному</li>' +
           '<li>Вільний час — по ' + h(p.freeDay) + ' год на день кожному; усе, що звільняється від роботи тата, ділиться навпіл і теж іде у вільний час. Сон лишається той самий</li>' +
         '</ul>' +
@@ -933,6 +934,7 @@
     work:     {e:'💼', n:'Робота'},
     free:     {e:'☕', n:'Вільний'},
     nap:      {e:'🛏', n:'Лежу поряд'},
+    sleep:    {e:'😴', n:'Сон'},
     night:    {e:'🌙', n:'Ніч з Теєю'}
   };
   const WHO = {dad:'👨 Тато', mom:'👩 Мама'};
@@ -987,6 +989,13 @@
 
   function renderActivity(){
     document.getElementById('whoBtn').textContent = who ? WHO[who] : 'Хто ви?';
+    // Dad has no "lying next to Teya" credit: for him this button is just his own sleep.
+    const nb = document.getElementById('napBtn');
+    const napAct = who === 'dad' ? 'sleep' : 'nap';
+    if (nb.dataset.act !== napAct){
+      nb.dataset.act = napAct;
+      nb.innerHTML = ACTS[napAct].e + '<span>' + ACTS[napAct].n + '</span>';
+    }
     const cur = who ? openEntry(who) : null;
     document.querySelectorAll('.abtn[data-act]').forEach(b=>b.classList.toggle('on', !!cur && b.dataset.act===cur.type));
     const st = document.getElementById('actStatus');
@@ -1168,17 +1177,20 @@
     function fact(k){
       const x = sum[k];
       const nightStd = k==='mom' ? P.nightDay*daysStarted : 0;
+      // Dad gets no half credit for lying next to Teya: for him that time is plain sleep.
+      const napHalf = k==='dad' ? 0 : x.nap/2;
+      const sleep = x.sleep + (k==='dad' ? x.nap : 0);
       return {
         work: x.work, house: x.house, together: x.together, child: x.child,
-        nightStd, night: x.night, napHalf: x.nap/2,
-        busy: x.work + x.house + x.together + x.child + nightStd + x.night + x.nap/2,
-        free: x.free + x.nap/2
+        nightStd, night: x.night, napHalf, sleep,
+        busy: x.work + x.house + x.together + x.child + nightStd + x.night + napHalf,
+        free: x.free + napHalf
       };
     }
     const F = {dad: fact('dad'), mom: fact('mom')};
     const PL = {
-      dad: {work: acc.work, house: acc.house, together: acc.together, child: acc.dadSolo, nightStd: null, night: null, napHalf: null, busy: acc.dadBusy, free: acc.free},
-      mom: {work: null, house: acc.house, together: acc.together, child: acc.momSolo, nightStd: acc.momNight, night: null, napHalf: acc.momNap, busy: acc.momBusy, free: acc.free}
+      dad: {work: acc.work, house: acc.house, together: acc.together, child: acc.dadSolo, nightStd: null, night: null, napHalf: null, sleep: null, busy: acc.dadBusy, free: acc.free},
+      mom: {work: null, house: acc.house, together: acc.together, child: acc.momSolo, nightStd: acc.momNight, night: null, napHalf: acc.momNap, sleep: null, busy: acc.momBusy, free: acc.free}
     };
     function cell(k, key){
       const v = F[k][key], p = PL[k][key];
@@ -1227,6 +1239,7 @@
         row('🛏 Лежу поряд (½)', 'napHalf') +
         row('Разом зайнятий', 'busy', 'total') +
         row('☕ Вільний час', 'free') +
+        row('😴 Сон (записано)', 'sleep') +
         '</tbody></table>' +
       '</div>' +
       '<div class="data-card"><h3>📝 Записи за тиждень</h3>' +
