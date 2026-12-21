@@ -204,6 +204,10 @@
   .entry .e-d { font-weight: 700; color: #ffd28a; font-size: 13px; white-space: nowrap; }
   .entry .e-ed { color: var(--muted); font-size: 16px; }
   .addbtn { margin-top: 10px; }
+  .dayhead { display: flex; justify-content: space-between; margin: 0 0 6px; font-size: 15px; font-weight: 700; }
+  .dayhead span { color: var(--muted); font-size: 12px; font-weight: 500; }
+  .whofilter { margin-bottom: 12px; }
+  .whofilter button { padding: 9px 0; font-size: 13px; }
 
   #undoWrap { text-align: center; padding-bottom: 4px; }
   #undoBtn {
@@ -251,7 +255,7 @@
   }
 
   .tabs {
-    display: flex; gap: 6px; padding: 4px 18px 14px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 18px 14px;
   }
   .tab {
     flex: 1; text-align: center; padding: 9px 0; border-radius: 12px; min-width: 0;
@@ -379,11 +383,12 @@
     <button id="closeSheet">✕</button>
   </div>
   <div class="tabs">
-    <button class="tab active" data-tab="table">Сон</button>
+    <button class="tab active" data-tab="table">Сон Теї</button>
     <button class="tab" data-tab="chart">Графіки</button>
+    <button class="tab" data-tab="data">Дані</button>
+    <button class="tab" data-tab="entries">Записи</button>
     <button class="tab" data-tab="week">Тиждень</button>
     <button class="tab" data-tab="plan">План</button>
-    <button class="tab" data-tab="data">Дані</button>
   </div>
   <div class="sheet-body" id="sheetBody"></div>
 </div>
@@ -404,6 +409,13 @@
     localStorage.setItem(STORAGE_KEY, JSON.stringify(ev));
   }
   let events = loadEvents();
+
+  // Ids of deleted records and edit times (upd) let the other phone pick up changes on import.
+  const DEL_KEY = 'deletedIds_v1';
+  let deletedIds = {};
+  try { deletedIds = JSON.parse(localStorage.getItem(DEL_KEY)) || {}; } catch(e){}
+  function saveDeleted(){ try { localStorage.setItem(DEL_KEY, JSON.stringify(deletedIds)); } catch(e){} }
+  function markDeleted(ids){ ids.forEach(id=>{ deletedIds[id] = Date.now(); }); saveDeleted(); }
 
   function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
@@ -461,6 +473,7 @@
     if (events.length===0) return;
     events.sort((a,b)=>a.ts-b.ts);
     const last = events.pop();
+    markDeleted([last.id]);
     saveEvents(events);
     showToast('Скасовано: ' + (last.type==='sleep'?'Сон':'Пробудження') + ' ' + fmtTime(last.ts));
     renderStatus();
@@ -556,6 +569,7 @@
     else if (currentTab === 'data') renderData(body);
     else if (currentTab === 'plan') renderPlan(body);
     else if (currentTab === 'week') renderWeek(body);
+    else if (currentTab === 'entries') renderEntries(body);
     else renderCharts(body);
   }
 
@@ -756,9 +770,10 @@
       timezone: tz,
       phone: who || '',
       count: sorted.length,
-      events: sorted.map(e=>({id: e.id, type: e.type, ts: e.ts, local: localIso(e.ts)})),
+      deleted: deletedIds,
+      events: sorted.map(e=>({id: e.id, type: e.type, ts: e.ts, upd: e.upd, local: localIso(e.ts)})),
       entries: [...entries].sort((a,b)=>a.start-b.start).map(e=>({
-        id: e.id, who: e.who, type: e.type, start: e.start, end: e.end,
+        id: e.id, who: e.who, type: e.type, start: e.start, end: e.end, upd: e.upd,
         local: localIso(e.start) + ' – ' + (e.end==null ? '…' : localIso(e.end))
       }))
     };
@@ -816,32 +831,51 @@
       const list = Array.isArray(data) ? data : (data && Array.isArray(data.events) ? data.events : null);
       const elist = data && Array.isArray(data.entries) ? data.entries : null;
       if (!list && !elist){ showToast('Це не файл MalaTeya'); return; }
-      const have = new Set(events.map(e=>e.id));
-      let added = 0;
+      // A file from the other phone also carries its edits and deletions; an own file is a backup to restore.
+      const foreign = !!(data.phone && who && data.phone !== who);
+      let added = 0, addedE = 0, changed = 0;
+      function merge(target, e, fields){
+        const id = e.id || uid();
+        const mine = target.find(x=>x.id===id);
+        const rec = {id};
+        fields.forEach(f=>{ rec[f] = e[f] == null ? null : e[f]; });
+        if (e.upd) rec.upd = e.upd;
+        if (mine){
+          if ((e.upd || 0) > (mine.upd || 0)){ Object.assign(mine, rec); changed++; }
+          return 0;
+        }
+        if (deletedIds[id]){
+          if (foreign && deletedIds[id] >= (e.upd || 0)) return 0;
+          delete deletedIds[id];
+        }
+        target.push(rec);
+        return 1;
+      }
       for (const e of (list || [])){
         if (!e || (e.type!=='sleep' && e.type!=='wake') || typeof e.ts!=='number') continue;
-        const id = e.id || uid();
-        if (have.has(id)) continue;
-        events.push({id, type: e.type, ts: e.ts});
-        have.add(id); added++;
+        added += merge(events, e, ['type','ts']);
       }
-      const haveE = new Set(entries.map(e=>e.id));
-      let addedE = 0;
       for (const e of (elist || [])){
         if (!e || !WHO[e.who] || !ACTS[e.type] || typeof e.start!=='number') continue;
         if (e.end!=null && typeof e.end!=='number') continue;
-        const id = e.id || uid();
-        if (haveE.has(id)) continue;
-        entries.push({id, who: e.who, type: e.type, start: e.start, end: e.end==null ? null : e.end});
-        haveE.add(id); addedE++;
+        addedE += merge(entries, e, ['who','type','start','end']);
       }
+      if (foreign && data.deleted && typeof data.deleted === 'object'){
+        const gone = x => data.deleted[x.id] && data.deleted[x.id] >= (x.upd || 0);
+        const before = events.length + entries.length;
+        events.concat(entries).filter(gone).forEach(x=>{ deletedIds[x.id] = data.deleted[x.id]; });
+        events = events.filter(x=>!gone(x));
+        entries = entries.filter(x=>!gone(x));
+        changed += before - events.length - entries.length;
+      }
+      saveDeleted();
       events.sort((a,b)=>a.ts-b.ts);
       saveEvents(events);
       saveEntries();
       renderStatus();
       renderActivity();
       renderSheet();
-      showToast((added || addedE) ? ('Додано: сон — ' + added + ', час — ' + addedE) : 'Нових записів немає');
+      showToast((added || addedE || changed) ? ('Додано: сон — ' + added + ', час — ' + addedE + (changed ? ', оновлено — ' + changed : '')) : 'Нових записів немає');
     };
     reader.readAsText(file);
   }
@@ -906,6 +940,7 @@
       btn.addEventListener('click', ()=>{
         const ids = btn.dataset.ids.split(',').filter(Boolean);
         events = events.filter(e=>!ids.includes(e.id));
+        markDeleted(ids);
         saveEvents(events);
         renderStatus();
         renderTable(body);
@@ -956,15 +991,42 @@
 
   function openEntry(w){ return entries.find(e=>e.who===w && e.end==null); }
 
-  function closeEntryAt(cur, t){
-    if (t <= cur.start) entries = entries.filter(e=>e!==cur);
-    else cur.end = t;
+  function actName(e){ return ACTS[e.type].e + ' ' + ACTS[e.type].n; }
+
+  // One person does one thing at a time: records of the same person that overlap `e` give way to it.
+  // Leftovers shorter than minMs are not kept. Returns what has to happen, without changing anything.
+  function planOverlaps(e, minMs){
+    const es = e.start, ee = e.end==null ? Infinity : e.end, now = Date.now(), ops = [];
+    for (const o of entries){
+      if (o.who !== e.who || o.id === e.id) continue;
+      const oe = o.end==null ? Infinity : o.end;
+      if (oe <= es || o.start >= ee) continue;
+      const head = o.start < es && es - o.start >= minMs;
+      const tail = oe > ee && (o.end==null ? ee <= now : oe - ee >= minMs);
+      ops.push({o, head, tail});
+    }
+    return ops;
   }
-  // A back-dated start that falls before the running entry would remove that entry; ask first.
-  function okToReplace(cur, t){
-    if (!cur || t > cur.start) return true;
-    return confirm('Запис «' + ACTS[cur.type].e + ' ' + ACTS[cur.type].n + '» почався о ' + fmtTime(cur.start) +
-      ', а ви вказали ' + fmtTime(t) + ' — раніше. Якщо продовжити, запис «' + ACTS[cur.type].n + '» буде видалено. Продовжити?');
+  function confirmOverlaps(ops){
+    const gone = ops.filter(x=>!x.head && !x.tail).map(x=>x.o);
+    if (!gone.length) return true;
+    return confirm('Цей час повністю перекриває інші записи, їх буде видалено:\n' +
+      gone.map(o=>actName(o) + ' ' + fmtDate(o.start) + ' ' + fmtTime(o.start) + '–' + (o.end==null ? 'триває' : fmtTime(o.end))).join('\n') +
+      '\nПродовжити?');
+  }
+  function applyOverlaps(e, ops){
+    const upd = Date.now();
+    for (const {o, head, tail} of ops){
+      if (head){
+        if (tail) entries.push({id: uid(), who: o.who, type: o.type, start: e.end, end: o.end, upd});
+        o.end = e.start; o.upd = upd;
+      } else if (tail){
+        o.start = e.end; o.upd = upd;
+      } else {
+        entries = entries.filter(x=>x!==o);
+        markDeleted([o.id]);
+      }
+    }
   }
 
   function startAct(type){
@@ -972,9 +1034,11 @@
     const cur = openEntry(who);
     if (cur && cur.type === type){ stopAct(); return; }
     const t = Date.now() - lateMin*60000;
-    if (!okToReplace(cur, t)) return;
-    if (cur) closeEntryAt(cur, t);
-    entries.push({id: uid(), who, type, start: t, end: null});
+    const e = {id: uid(), who, type, start: t, end: null};
+    const ops = planOverlaps(e, 0);
+    if (!confirmOverlaps(ops)) return;
+    applyOverlaps(e, ops);
+    entries.push(e);
     saveEntries();
     showToast(ACTS[type].e + ' ' + ACTS[type].n + ' з ' + fmtTime(t));
     lateMin = 0;
@@ -986,8 +1050,12 @@
     const cur = openEntry(who);
     if (!cur){ showToast('Зараз нічого не записується'); lateMin = 0; renderActivity(); return; }
     const t = Date.now() - lateMin*60000;
-    if (!okToReplace(cur, t)) return;
-    closeEntryAt(cur, t);
+    if (t <= cur.start){
+      if (!confirm('Запис «' + actName(cur) + '» почався о ' + fmtTime(cur.start) + ', а ви вказали ' + fmtTime(t) +
+        ' — раніше. Якщо продовжити, цей запис буде видалено. Продовжити?')) return;
+      entries = entries.filter(e=>e!==cur);
+      markDeleted([cur.id]);
+    } else { cur.end = t; cur.upd = Date.now(); }
     saveEntries();
     showToast('Зупинено: ' + ACTS[cur.type].n + ' о ' + fmtTime(Math.max(t, cur.start)));
     lateMin = 0;
@@ -1078,6 +1146,7 @@
       '<div class="fld"><label>Початок</label><input type="datetime-local" id="mStart" value="' + toInput(e.start) + '"></div>' +
       '<div class="fld"><label>Кінець' + (ongoing ? ' — зараз триває, можна залишити порожнім' : '') + '</label>' +
         '<input type="datetime-local" id="mEnd" value="' + (e.end==null ? '' : toInput(e.end)) + '"></div>' +
+      '<p>Якщо час налягає на інший запис цієї ж людини, той запис буде обрізано.</p>' +
       '<div class="mbtns"><button id="mCancel">Скасувати</button><button class="primary" id="mSave">Зберегти</button></div>' +
       (isNew ? '' : '<div class="mbtns"><button class="danger" id="mDel">🗑 Видалити запис</button></div>')
     );
@@ -1087,24 +1156,26 @@
     paint();
     document.getElementById('mCancel').addEventListener('click', closeModal);
     document.getElementById('mSave').addEventListener('click', ()=>{
-      const st = fromInput(document.getElementById('mStart').value);
-      const enRaw = document.getElementById('mEnd').value;
-      const en = enRaw ? fromInput(enRaw) : null;
+      // An untouched field keeps its exact time (the picker shows whole minutes only).
+      const read = (id, orig) => {
+        const v = document.getElementById(id).value;
+        return !v ? null : (orig != null && v === toInput(orig) ? orig : fromInput(v));
+      };
+      const st = read('mStart', e.start), en = read('mEnd', e.end);
       if (st == null){ showToast('Вкажіть початок'); return; }
       if (en == null && !ongoing){ showToast('Вкажіть кінець'); return; }
+      if (en == null && st > Date.now()){ showToast('Початок не може бути в майбутньому'); return; }
       if (en != null && en <= st){ showToast('Кінець має бути пізніше за початок'); return; }
-      if (en == null){
-        const other = entries.find(x=>x.who===selWho && x.end==null && x.id!==e.id);
-        if (other){ showToast('У ' + WHO[selWho] + ' вже є запис, що триває'); return; }
-      }
-      e.who = selWho;
-      e.type = document.getElementById('mType').value;
-      e.start = st;
-      e.end = en;
+      const next = {id: e.id, who: selWho, type: document.getElementById('mType').value, start: st, end: en, upd: Date.now()};
+      const ops = planOverlaps(next, 60000);
+      if (!confirmOverlaps(ops)) return;
+      applyOverlaps(next, ops);
+      Object.assign(e, next);
       if (isNew) entries.push(e);
       saveEntries();
       closeModal();
-      showToast('Збережено');
+      const cut = ops.filter(x=>x.head || x.tail).map(x=>actName(x.o));
+      showToast('Збережено' + (cut.length ? ' · обрізано: ' + cut.join(', ') : ''));
       renderActivity();
       if (sheetOpen) renderSheet();
     });
@@ -1112,6 +1183,7 @@
     if (del) del.addEventListener('click', ()=>{
       if (!confirm('Видалити цей запис?')) return;
       entries = entries.filter(x=>x.id!==e.id);
+      markDeleted([e.id]);
       saveEntries();
       closeModal();
       showToast('Видалено');
@@ -1132,12 +1204,43 @@
     );
     document.getElementById('sCancel').addEventListener('click', closeModal);
     document.getElementById('sSave').addEventListener('click', ()=>{
-      const st = s ? fromInput(document.getElementById('sStart').value) : null;
-      const en = w ? fromInput(document.getElementById('sEnd').value) : null;
+      const read = (id, orig) => {
+        const v = document.getElementById(id).value;
+        return v === toInput(orig) ? orig : fromInput(v);
+      };
+      const st = s ? read('sStart', s.ts) : null;
+      const en = w ? read('sEnd', w.ts) : null;
       if ((s && st == null) || (w && en == null)){ showToast('Вкажіть час'); return; }
       if (s && w && en <= st){ showToast('Пробудження має бути пізніше за сон'); return; }
-      if (s) s.ts = st;
-      if (w) w.ts = en;
+      // Neighbouring sleeps that now overlap this one are trimmed (or removed if fully covered).
+      const isLast = s && !w && !events.some(x=>x.ts > s.ts);
+      const gone = [], moves = [], extra = [], upd = Date.now();
+      if (s && (w || isLast)){
+        const to = w ? en : Infinity;
+        for (const r of buildSessions()){
+          if (r.sleep === s) continue;
+          const a = (r.sleep || r.wake).ts;
+          const b = r.wake ? r.wake.ts : (events.some(x=>x.ts > a) ? a : Infinity);
+          if (b <= st || a >= to) continue;
+          if (a >= st && b <= to) gone.push(r);
+          else if (a < st){
+            if (r.wake && b > to) extra.push({id: uid(), type: 'sleep', ts: to + 1000}, {id: uid(), type: 'wake', ts: st - 1000});
+            else if (r.wake) moves.push([r.wake, st - 1000]);
+            else extra.push({id: uid(), type: 'wake', ts: st - 1000});
+          }
+          else moves.push([r.sleep, to + 1000]);
+        }
+      }
+      if (gone.length && !confirm('Цей час повністю перекриває інші записи сну, їх буде видалено:\n' +
+        gone.map(r=>fmtDate((r.sleep || r.wake).ts) + ' ' + (r.sleep ? fmtTime(r.sleep.ts) : '—') + '–' + (r.wake ? fmtTime(r.wake.ts) : '—')).join('\n') +
+        '\nПродовжити?')) return;
+      const goneIds = [];
+      gone.forEach(r=>{ if (r.sleep) goneIds.push(r.sleep.id); if (r.wake) goneIds.push(r.wake.id); });
+      events = events.filter(x=>!goneIds.includes(x.id)).concat(extra);
+      markDeleted(goneIds);
+      moves.forEach(([x, ts])=>{ x.ts = ts; x.upd = upd; });
+      if (s && s.ts !== st){ s.ts = st; s.upd = upd; }
+      if (w && w.ts !== en){ w.ts = en; w.upd = upd; }
       events.sort((a,b)=>a.ts-b.ts);
       saveEvents(events);
       closeModal();
@@ -1145,6 +1248,48 @@
       renderStatus();
       if (sheetOpen) renderSheet();
     });
+  }
+
+  // ---------- All time records, by day ----------
+  let recWho = 'all', recDays = 14;
+  function renderEntries(body){
+    const both = entries.some(e=>e.who==='dad') && entries.some(e=>e.who==='mom');
+    if (!both) recWho = 'all';
+    const now = Date.now();
+    const days = {};
+    for (const e of entries){
+      if (recWho !== 'all' && e.who !== recWho) continue;
+      const k = dateKey(new Date(e.start));
+      (days[k] = days[k] || []).push(e);
+    }
+    const keys = Object.keys(days).sort().reverse();
+    let html = '<div class="data-card"><h3>📝 Усі записи часу</h3>' +
+      '<p>Натисніть на запис, щоб змінити або видалити. Сон Теї — у вкладці «Сон Теї».</p>' +
+      (both ? '<div class="seg whofilter">' + [['all','Усі'],['dad',WHO.dad],['mom',WHO.mom]].map(x=>
+        '<button data-f="' + x[0] + '"' + (x[0]===recWho ? ' class="sel"' : '') + '>' + x[1] + '</button>').join('') + '</div>' : '') +
+      '<button class="actbtn secondary" id="recAdd">＋ Додати запис вручну</button></div>';
+    if (!keys.length) html += '<div class="empty">Записів часу ще немає.</div>';
+    for (const k of keys.slice(0, recDays)){
+      const list = days[k].sort((a,b)=>a.start-b.start);
+      const name = new Date(list[0].start).toLocaleDateString('uk-UA', {weekday:'long'});
+      html += '<div class="data-card"><div class="dayhead">' + name.charAt(0).toUpperCase() + name.slice(1) + ', ' + fmtDate(list[0].start) +
+        (isSameDay(list[0].start, now) ? '<span>сьогодні</span>' : '') + '</div>';
+      for (const e of list){
+        const end = e.end==null ? 'триває' : fmtTime(e.end) + (isSameDay(e.start, e.end) ? '' : ' (' + fmtDate(e.end) + ')');
+        html += '<div class="entry" data-id="' + e.id + '"><div class="e-main">' +
+          '<div class="e-t">' + fmtTime(e.start) + '–' + end + '</div>' +
+          '<div class="e-s">' + actName(e) + ' · ' + WHO[e.who] + '</div></div>' +
+          '<div class="e-d">' + fmtDur((e.end==null ? now : e.end) - e.start) + '</div><div class="e-ed">✎</div></div>';
+      }
+      html += '</div>';
+    }
+    if (keys.length > recDays) html += '<button class="actbtn secondary" id="recMore">Показати давніші</button>';
+    body.innerHTML = html;
+    body.querySelectorAll('.entry').forEach(el=>el.addEventListener('click', ()=>editEntry(el.dataset.id)));
+    body.querySelectorAll('.whofilter button').forEach(b=>b.addEventListener('click', ()=>{ recWho = b.dataset.f; renderEntries(body); }));
+    document.getElementById('recAdd').addEventListener('click', ()=>editEntry(null));
+    const more = document.getElementById('recMore');
+    if (more) more.addEventListener('click', ()=>{ recDays += 14; renderEntries(body); });
   }
 
   // ---------- Week stats ----------
