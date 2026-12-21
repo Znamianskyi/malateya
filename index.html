@@ -960,12 +960,19 @@
     if (t <= cur.start) entries = entries.filter(e=>e!==cur);
     else cur.end = t;
   }
+  // A back-dated start that falls before the running entry would remove that entry; ask first.
+  function okToReplace(cur, t){
+    if (!cur || t > cur.start) return true;
+    return confirm('Запис «' + ACTS[cur.type].e + ' ' + ACTS[cur.type].n + '» почався о ' + fmtTime(cur.start) +
+      ', а ви вказали ' + fmtTime(t) + ' — раніше. Якщо продовжити, запис «' + ACTS[cur.type].n + '» буде видалено. Продовжити?');
+  }
 
   function startAct(type){
     if (!who){ askWho(); return; }
     const cur = openEntry(who);
     if (cur && cur.type === type){ stopAct(); return; }
     const t = Date.now() - lateMin*60000;
+    if (!okToReplace(cur, t)) return;
     if (cur) closeEntryAt(cur, t);
     entries.push({id: uid(), who, type, start: t, end: null});
     saveEntries();
@@ -979,6 +986,7 @@
     const cur = openEntry(who);
     if (!cur){ showToast('Зараз нічого не записується'); lateMin = 0; renderActivity(); return; }
     const t = Date.now() - lateMin*60000;
+    if (!okToReplace(cur, t)) return;
     closeEntryAt(cur, t);
     saveEntries();
     showToast('Зупинено: ' + ACTS[cur.type].n + ' о ' + fmtTime(Math.max(t, cur.start)));
